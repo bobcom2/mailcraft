@@ -7,6 +7,7 @@
 > - People's Address Book and Check Names for the mailboxes of the mail domain;
 > - the From name from the panel, an Internal tag, a Confidential tag and a Confidential toggle when writing;
 > - an account panel under the picture at the top right: Sign out, Open another mailbox (one shared with you), Sign in with a different account, and switching between mailboxes.
+> - personal accounts (a mailbox at another provider): Add Account and Remove are the hosting page's, whose server relays the account, and Add Account is gone where the server's administrator has them off.
 >
 > The server side and a ready-built copy: [bobcom2/hestia-mailcraft](https://github.com/bobcom2/hestia-mailcraft).
 > Everything below is MailCraft's own README.

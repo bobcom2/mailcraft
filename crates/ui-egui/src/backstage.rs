@@ -273,6 +273,17 @@ fn info(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             {
                 let _ = app.run("account.removeSharedMailbox", json!({"id": a.id}));
             }
+        } else if crate::account_panel::relayed(a) {
+            if on_card(ui, remove_at, remove_w, egui::Button::new(tl!("Remove")).truncate())
+                .on_hover_text(tip(
+                    tl!("Remove"),
+                    remove_cut,
+                    tl!("Remove this account from your webmail. Its mail stays with its own provider."),
+                ))
+                .clicked()
+            {
+                crate::account_panel::remove_on_page(&a.email);
+            }
         } else if removable
             && on_card(ui, remove_at, remove_w, egui::Button::new(tl!("Remove")).truncate())
                 .on_hover_text(tip(tl!("Remove"), remove_cut, tl!("Remove this account and the mail kept for it here")))
@@ -384,7 +395,8 @@ fn info(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             ui.add_space(4.0);
         }
     }
-    if tile(
+    if !crate::account_panel::personal_accounts_off()
+        && tile(
         ui,
         "account",
         tl!("Add Account"),

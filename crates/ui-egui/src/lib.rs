@@ -3098,6 +3098,14 @@ impl MailApp {
                 {
                     return Some(Err(e.to_string()));
                 }
+                // Add Account, where the hosting page adds accounts itself: its form, no dialog here
+                if name == "account"
+                    && p.get("id").is_none()
+                    && !account_panel::personal_accounts_off()
+                    && account_panel::add_account_on_page()
+                {
+                    return Some(Ok(json!({"dialog": name, "page": true})));
+                }
                 match dialogs::open_dialog(self, name, p) {
                     Some(d) => {
                         self.set_dialog(Some(d));

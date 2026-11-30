@@ -401,6 +401,29 @@ pub(crate) fn opened(app: &mut MailApp, email: &str, session: &str, name: &str) 
     let _ = app.run("ui.sync", json!({}));
 }
 
+/// Whether the hosting page says accounts of other mail servers are not to be added here: its
+/// administrator's choice (`window.mailcraftPolicy`, a JSON text `{"personalAccounts": false}`).
+/// The mailboxes of the page's own server are not Add Account's to add, and are never meant.
+pub(crate) fn personal_accounts_off() -> bool {
+    host::state("mailcraftPolicy").get("personalAccounts").and_then(Value::as_bool) == Some(false)
+}
+
+/// Add Account as the hosting page does it, where it does (`window.mailcraftAddAccount()`: a
+/// form of the page, for an account its server relays). `false` where the page has none.
+pub(crate) fn add_account_on_page() -> bool {
+    host::has("mailcraftAddAccount") && host::call("mailcraftAddAccount", "").is_ok()
+}
+
+/// Whether `account` is one the hosting page's server relays, which the page takes out again.
+pub(crate) fn relayed(account: &Account) -> bool {
+    host::has("mailcraftRemoveAccount") && account.jmap.as_ref().is_some_and(|jmap| jmap.session.contains("/jmap/relay/"))
+}
+
+/// Ask the hosting page to take a relayed account out (it comes back without it).
+pub(crate) fn remove_on_page(address: &str) {
+    let _ = host::call("mailcraftRemoveAccount", address);
+}
+
 /// The hosting page's side of the panel.
 #[cfg(target_arch = "wasm32")]
 mod host {

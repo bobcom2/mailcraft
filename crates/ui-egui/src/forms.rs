@@ -46,6 +46,8 @@ impl Form {
             "editContact" => Form::Contact(Box::new(contact::ContactForm::edit(s, params)?)),
             "task" => Form::Task(Box::new(task::TaskForm::new(s, params))),
             "editTask" => Form::Task(Box::new(task::TaskForm::edit(s, params)?)),
+            // Add Account, where the page's administrator turned it off: there is no such dialog
+            "account" if params.get("id").is_none() && crate::account_panel::personal_accounts_off() => return None,
             "account" => Form::Account(Box::new(account::AccountForm::open(app, params)?)),
             "categories" => Form::Categories(Box::new(categories::CategoriesForm::new(s, params)?)),
             "rules" => Form::Rules(Box::new(rules::RulesForm::new(s, params))),

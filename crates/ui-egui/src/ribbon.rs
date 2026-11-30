@@ -1181,10 +1181,14 @@ fn send_receive(app: &MailApp) -> Tab {
             ),
             g(
                 "Accounts",
-                vec![
-                    Item::big("account", "Add\nAccount", "ui.dialog", json!({"name": "account"})).key("account.add").at(1, 2),
-                    Item::big("info", "Account\nSettings", "ui.backstage", json!({"value": true, "page": "info"})).key("account.settings").at(1, 2),
-                ],
+                [
+                    (!crate::account_panel::personal_accounts_off())
+                        .then(|| Item::big("account", "Add\nAccount", "ui.dialog", json!({"name": "account"})).key("account.add").at(1, 2)),
+                    Some(Item::big("info", "Account\nSettings", "ui.backstage", json!({"value": true, "page": "info"})).key("account.settings").at(1, 2)),
+                ]
+                .into_iter()
+                .flatten()
+                .collect(),
             ),
             g("Preferences", vec![Item::big("device", "Work\nOffline", "sync.offline", no()).checked(app.offline()).at(2, 2)]),
         ],
