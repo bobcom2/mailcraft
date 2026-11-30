@@ -1,3 +1,15 @@
+> **This is a fork of [MailCraft](https://github.com/UCSLabs/mailcraft), not the official project.**
+> The branch `hestia` (on MailCraft 0.15.0, commit `d64ba11`) changes the browser build for use as the
+> webmail of a HestiaCP mail server, whose page talks to that server for it:
+>
+> - Folder › Share Folder, and shared-folder mailboxes that list only what was shared;
+> - pictures on the web, fetched through the server;
+> - People's Address Book and Check Names for the mailboxes of the mail domain;
+> - the From name from the panel, an Internal tag, a Confidential tag and a Confidential toggle when writing.
+>
+> The server side and a ready-built copy: [bobcom2/hestia-mailcraft](https://github.com/bobcom2/hestia-mailcraft).
+> Everything below is MailCraft's own README.
+
 <div align="center">
 
 # MailCraft
