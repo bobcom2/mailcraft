@@ -57,7 +57,7 @@ const PAGE_ANSWERS_MS: i32 = 30_000;
 pub(crate) struct Hook {
     /// The page's object itself, `this` of `secret`.
     hook: JsValue,
-    accounts: Vec<PageAccount>,
+    accounts: std::cell::RefCell<Vec<PageAccount>>,
     /// (Hestia build.) The name mail from an account goes out under, for the accounts the page
     /// gives one (`displayName`): address, name.
     display_names: Vec<(String, String)>,
@@ -94,18 +94,33 @@ impl Hook {
             })
             .collect();
         let secret = field(&hook, "secret").and_then(|value| value.dyn_into::<js_sys::Function>().ok());
-        Some(Hook { hook, accounts, display_names, secret })
+        Some(Hook { hook, accounts: std::cell::RefCell::new(accounts), display_names, secret })
     }
 
     /// Whether the page names accounts of its own.
     pub(crate) fn names_accounts(&self) -> bool {
-        !self.accounts.is_empty()
+        !self.accounts.borrow().is_empty()
+    }
+
+    /// (Hestia build.) Read the page's accounts again: it may have come to hold another since the
+    /// window started (Open another mailbox).
+    fn read_again(&self) {
+        if let Some(fresh) = Hook::read() {
+            *self.accounts.borrow_mut() = fresh.accounts.into_inner();
+        }
     }
 
     /// Whether the page holds the credential of the account at `email` on the server whose session
     /// address is `session`: one of its accounts, at the server it named.
     fn holds_at(&self, email: &str, session: &str) -> bool {
-        self.secret.is_some() && named(&self.accounts, email, session)
+        if self.secret.is_none() {
+            return false;
+        }
+        if named(&self.accounts.borrow(), email, session) {
+            return true;
+        }
+        self.read_again();
+        named(&self.accounts.borrow(), email, session)
     }
 
     /// Whether the page holds the credential of `a`.
@@ -132,7 +147,8 @@ impl Hook {
     /// Add the page's accounts that aren't in the mailbox yet. One that can't be added is said in
     /// the status bar (the log gets no address).
     pub(crate) fn add_accounts(&self, app: &mut MailApp) {
-        for p in &self.accounts {
+        let accounts = self.accounts.borrow().clone();
+        for p in &accounts {
             let display = self.display_names.iter().find(|(email, _)| email.eq_ignore_ascii_case(&p.email)).map(|(_, name)| name.clone());
             let here = app.session.mailbox.accounts.iter().find(|a| a.email.trim().eq_ignore_ascii_case(&p.email)).map(|a| (a.id, a.display_name.clone()));
             if let Some((id, has)) = here {

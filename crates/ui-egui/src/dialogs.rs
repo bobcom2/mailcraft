@@ -43,6 +43,8 @@ pub enum Dialog {
     MoveItems(crate::move_items::MoveItems),
     /// Share Folder (Hestia build): who a folder is shared with on its server.
     ShareFolder(crate::share_folder::ShareFolder),
+    /// Open another mailbox (Hestia build): its address and password, for the hosting page.
+    OpenMailbox(crate::account_panel::OpenMailbox),
     /// Add Reminder on the selected messages, or Follow Up › Choose a date… in the message being
     /// written (#948); runs `mail.reminder` or `compose.followUp`.
     AddReminder(crate::reminder_dialog::AddReminder),
@@ -317,6 +319,7 @@ impl Dialog {
             Dialog::GoToDate { .. } => "goToDate",
             Dialog::MoveItems(d) => d.name(),
             Dialog::ShareFolder(d) => d.name(),
+            Dialog::OpenMailbox(d) => d.name(),
             Dialog::AddReminder(d) => d.name(),
             Dialog::ReplyTo { .. } => "replyTo",
             Dialog::SendLater(d) => d.name(),
@@ -2503,6 +2506,18 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
             let mut outcome = crate::move_items::Outcome::Open;
             let open = window(ctx, d.title(), 400.0, |ui| outcome = d.ui(ui, app, &t, enter));
             close |= !open || matches!(outcome, crate::move_items::Outcome::Close);
+        }
+        Dialog::OpenMailbox(d) => {
+            let mut outcome = crate::account_panel::Outcome::Open;
+            let open = window(ctx, "Open Another Mailbox", 400.0, |ui| outcome = d.ui(ui, &t, enter));
+            match outcome {
+                crate::account_panel::Outcome::Open => close |= !open,
+                crate::account_panel::Outcome::Close => close = true,
+                crate::account_panel::Outcome::Opened { email, session } => {
+                    close = true;
+                    crate::account_panel::opened(app, &email, &session);
+                }
+            }
         }
         Dialog::ShareFolder(d) => {
             let mut done = false;

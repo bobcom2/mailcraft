@@ -203,6 +203,7 @@ mod motion_tests;
 mod move_contacts;
 mod move_items;
 mod share_folder;
+mod account_panel;
 #[cfg(test)]
 mod move_items_tests;
 pub mod nav;

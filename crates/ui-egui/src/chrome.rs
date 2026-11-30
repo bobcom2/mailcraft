@@ -392,8 +392,15 @@ pub fn title_bar(app: &mut MailApp, ui: &mut Ui) {
                     crate::widgets::avatar(ui, r.center(), avatar_h / 2.0 - 1.0, &address);
                     let tip = if address.email.is_empty() { tl!("No account yet: File › Add Account").to_string() } else { address.full() };
                     if resp.on_hover_text(tip).clicked() {
-                        let _ = app.run("ui.backstage", json!({"value": true, "page": "info"}));
+                        // (Hestia build: the account panel, where the page that hosts the window
+                        // offers one; else File › Info, as ever.)
+                        if crate::account_panel::offered() {
+                            crate::account_panel::toggle();
+                        } else {
+                            let _ = app.run("ui.backstage", json!({"value": true, "page": "info"}));
+                        }
                     }
+                    crate::account_panel::show(app, ui.ctx(), r);
                     ui.add_space(8.0);
                     diagnostics_pill(ui, app, avatar_h.min(PILL));
                     ui.add_space(4.0);

@@ -10,6 +10,7 @@ use mailcraft_jmap::{Error, TransportError};
 use mailcraft_model::sync::{JmapMailRequest, JmapMailResult};
 
 /// An account the page named.
+#[derive(Clone)]
 pub(crate) struct PageAccount {
     pub(crate) email: String,
     pub(crate) session: String,
