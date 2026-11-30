@@ -400,6 +400,7 @@ pub fn title_bar(app: &mut MailApp, ui: &mut Ui) {
                             let _ = app.run("ui.backstage", json!({"value": true, "page": "info"}));
                         }
                     }
+                    crate::account_panel::poll(app, ui.ctx());
                     crate::account_panel::show(app, ui.ctx(), r);
                     ui.add_space(8.0);
                     diagnostics_pill(ui, app, avatar_h.min(PILL));

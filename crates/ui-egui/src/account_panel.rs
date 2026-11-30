@@ -14,6 +14,16 @@
 //!   another mailbox, by its address and its own password, which go to the page and are never
 //!   kept here; what comes of it is `window.mailcraftSignInState`.
 //!
+//! Where the page has `window.mailcraftSignInForm()`, Sign in with a different account is the
+//! page's own form in place of the dialog here (a browser's password manager fills in a form of
+//! the page, never a field drawn on the canvas): the window waits for `mailcraftSignInState` to
+//! say `ok`, or `closed` when the owner gave up ([`poll`]).
+//!
+//! The page signs in one account at a time: signing in to a different one, or switching to one
+//! signed in to before, is the page coming back as that account. Those others are listed from
+//! `window.mailcraftSessions` (`{"list": [{"email": string, "name": string}]}`), and a click on
+//! one calls `window.mailcraftSwitch(address)`.
+//!
 //! Each state is a JSON text:
 //!
 //! `{"status": "idle" | "busy" | "ok" | "error", "message"?: string, "email"?: string, "session"?: string, "name"?: string}`
@@ -39,6 +49,27 @@ const FIELD_MAX: usize = 320;
 
 thread_local! {
     static OPEN: Cell<bool> = const { Cell::new(false) };
+    /// The page's own sign-in form is up: what comes of it is waited for.
+    static AWAITING: Cell<bool> = const { Cell::new(false) };
+}
+
+/// While the page's own sign-in form is up: take in the mailbox it signed in to, or stop waiting
+/// when the owner closed it. Called every frame.
+pub(crate) fn poll(app: &mut MailApp, ctx: &egui::Context) {
+    if !AWAITING.with(Cell::get) {
+        return;
+    }
+    let state = host::state("mailcraftSignInState");
+    let text = |key: &str| state.get(key).and_then(Value::as_str).unwrap_or_default().to_string();
+    match text("status").as_str() {
+        "ok" if !text("email").is_empty() && !text("session").is_empty() => {
+            AWAITING.with(|waiting| waiting.set(false));
+            let _ = host::call("mailcraftSignInAnother", "");
+            opened(app, &text("email"), &text("session"), &text("name"));
+        }
+        "closed" => AWAITING.with(|waiting| waiting.set(false)),
+        _ => ctx.request_repaint_after(std::time::Duration::from_millis(200)),
+    }
 }
 
 /// Open the panel, or close it.
@@ -90,6 +121,22 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
     let others: Vec<Account> =
         app.session.mailbox.accounts_in_order().into_iter().filter(|a| Some(a.id) != me.as_ref().map(|m| m.id)).take(MOST).cloned().collect();
     let mut go_to: Option<Id> = None;
+    // The other accounts signed in on the page: not mailboxes of this window, but a click away
+    let signed_in: Vec<(String, String)> = host::state("mailcraftSessions")
+        .get("list")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .take(MOST)
+                .filter_map(|s| {
+                    let clean = |key: &str| s.get(key).and_then(Value::as_str).map(|t| t.chars().filter(|c| !c.is_control()).take(FIELD_MAX).collect::<String>());
+                    let email = clean("email").filter(|e| e.contains('@'))?;
+                    Some((clean("name").filter(|n| !n.trim().is_empty()).unwrap_or_else(|| email.clone()), email))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut switch_to: Option<String> = None;
     let mut sign_out = false;
     let mut open_another = false;
     let mut sign_in_another = false;
@@ -152,9 +199,34 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
                     }
                 });
             }
+            // The other accounts signed in: the page comes back as the one clicked
+            if !signed_in.is_empty() {
+                ui.add_space(if others.is_empty() { 6.0 } else { 2.0 });
+                ui.separator();
+                for (name, email) in &signed_in {
+                    let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::click());
+                    let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text("Switch to this account");
+                    if resp.hovered() {
+                        ui.painter().rect_filled(row, 4.0, t.accent_soft);
+                    }
+                    let address = mailcraft_model::Address::new(if name == email { String::new() } else { name.clone() }, email.clone());
+                    crate::widgets::avatar(ui, pos2(row.min.x + 22.0, row.center().y), 15.0, &address);
+                    let text_x = row.min.x + 48.0;
+                    let room = (row.max.x - text_x - 6.0).max(0.0);
+                    if name == email {
+                        crate::theme::paint_clipped(ui.painter(), pos2(text_x, row.center().y), room, email, semibold(12.5), t.text);
+                    } else {
+                        crate::theme::paint_clipped(ui.painter(), pos2(text_x, row.center().y - 8.0), room, name, semibold(12.5), t.text);
+                        crate::theme::paint_clipped(ui.painter(), pos2(text_x, row.center().y + 8.0), room, email, regular(11.5), t.text_dim);
+                    }
+                    if resp.clicked() {
+                        switch_to = Some(email.clone());
+                    }
+                }
+            }
             // One more, with its own address and password
             if host::has("mailcraftSignInAnother") {
-                if others.is_empty() {
+                if others.is_empty() && signed_in.is_empty() {
                     ui.add_space(6.0);
                     ui.separator();
                 }
@@ -178,11 +250,23 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
     if elsewhere || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         close();
     }
+    if let Some(address) = switch_to {
+        close();
+        let _ = host::call("mailcraftSwitch", &address);
+    }
     if let Some(folder) = go_to {
         close();
         let _ = app.run("folder.select", json!({"id": folder}));
     }
     for (asked, with_password) in [(open_another, false), (sign_in_another, true)] {
+        if asked && with_password && host::has("mailcraftSignInForm") {
+            // The page's own form, which a password manager can fill in
+            close();
+            if host::call("mailcraftSignInForm", "").is_ok() {
+                AWAITING.with(|waiting| waiting.set(true));
+            }
+            continue;
+        }
         if asked {
             close();
             let dialog = OpenMailbox { with_password, ..Default::default() };
