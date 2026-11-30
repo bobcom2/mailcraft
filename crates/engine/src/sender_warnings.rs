@@ -320,6 +320,26 @@ impl Session {
     /// The sender warnings of `m` (`mailcraft_model::sender_warnings`): with its links looked at
     /// when `links` is set and its body is here. Worked out once and kept, until the message, or
     /// what they are measured against (the contacts, Sent Items, the owner's accounts), changes.
+    /// (Hestia build.) Whether `m` came from inside the owner's organisation: its sender's
+    /// domain is one of the organisation's, the organisation's mail server marked it as sent by
+    /// one of its signed-in mailboxes (`X-Hestia-Internal`: that server takes the mark off all
+    /// other mail, so a sender can't write it), and nothing at all is said against the sender.
+    /// Never for the owner's own Sent Items, Drafts or Outbox.
+    pub fn sender_internal(&mut self, m: &Message) -> bool {
+        let kind = self.mailbox.folder(m.folder).map(|f| f.kind);
+        if matches!(kind, Some(FolderKind::Sent | FolderKind::Drafts | FolderKind::Outbox)) {
+            return false;
+        }
+        if !m.has_header("X-Hestia-Internal") || !self.sender_warnings(m, false).is_empty() {
+            return false;
+        }
+        let Some(domain) = sender_warnings::sender_domain(&m.from.email) else { return false };
+        let mut checks = std::mem::take(&mut self.sender_checks);
+        let inside = checks.facts().is_inside(&domain);
+        self.sender_checks = checks;
+        inside
+    }
+
     pub fn sender_warnings(&mut self, m: &Message, links: bool) -> Arc<Vec<Warning>> {
         let mut checks = std::mem::take(&mut self.sender_checks);
         checks.known.update(self);

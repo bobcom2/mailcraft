@@ -59,6 +59,30 @@ pub fn favorites_from_server(s: &Session, account: Id) -> bool {
     !s.prefs.own_favorites && s.mailbox.favorites_from_server.iter().any(|list| list.account == account)
 }
 
+/// (Hestia: folders of another mailbox shared one by one.) The standard folders that stand for
+/// nothing: those of a JMAP account whose server has folders but no Inbox. Such an account is
+/// the folders shared and nothing else, so the Inbox, Drafts, Sent Items, Outbox… this mailbox
+/// keeps for every account have nothing there, and are listed nowhere: not in the folder pane,
+/// not under Favorites, not among every account's in All Accounts.
+pub fn standing_for_nothing(mb: &mailcraft_model::Mailbox) -> HashSet<Id> {
+    let mut on_server: HashMap<Id, (bool, bool)> = HashMap::new();
+    for f in mb.folders.iter().filter(|f| f.server.is_some()) {
+        let has = on_server.entry(f.account).or_default();
+        has.0 = true;
+        has.1 |= f.kind == FolderKind::Inbox;
+    }
+    let only: HashSet<Id> = mb
+        .accounts
+        .iter()
+        .filter(|a| a.kind == mailcraft_model::AccountKind::Jmap && on_server.get(&a.id) == Some(&(true, false)))
+        .map(|a| a.id)
+        .collect();
+    if only.is_empty() {
+        return HashSet::new();
+    }
+    mb.folders.iter().filter(|f| f.server.is_none() && f.kind != FolderKind::Custom && only.contains(&f.account)).map(|f| f.id).collect()
+}
+
 /// The folders the pane lists under Favorites, in its order: for each account whose Favorites
 /// come from its server, that list in the server's order; then the folders marked as favourites
 /// here of every other account, as they always were. The marks of an account whose list comes
@@ -86,6 +110,10 @@ fn all_favorites(s: &Session) -> Vec<Id> {
     // In the order the owner put them in (#1514); those without a place after them, as they were.
     own.sort_by_key(|f| f.favorite_place.unwrap_or(u32::MAX));
     out.extend(own.into_iter().map(|f| f.id));
+    let nothing = standing_for_nothing(&s.mailbox);
+    if !nothing.is_empty() {
+        out.retain(|id| !nothing.contains(id));
+    }
     out
 }
 

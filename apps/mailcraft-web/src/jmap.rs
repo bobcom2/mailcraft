@@ -58,6 +58,9 @@ pub(crate) struct Hook {
     /// The page's object itself, `this` of `secret`.
     hook: JsValue,
     accounts: Vec<PageAccount>,
+    /// (Hestia build.) The name mail from an account goes out under, for the accounts the page
+    /// gives one (`displayName`): address, name.
+    display_names: Vec<(String, String)>,
     secret: Option<js_sys::Function>,
 }
 
@@ -81,8 +84,17 @@ impl Hook {
                 })
             })
             .collect();
+        let display_names = list
+            .iter()
+            .flat_map(|list| list.iter().take(MAX_ACCOUNTS))
+            .filter_map(|entry| {
+                let text = |name: &str| field(&entry, name).and_then(|value| value.as_string()).map(|text| text.trim().to_string());
+                let name = text("displayName").filter(|name| !name.is_empty() && name.chars().count() <= 100 && !name.contains(|c: char| c.is_control()))?;
+                Some((text("email").filter(|email| !email.is_empty())?, name))
+            })
+            .collect();
         let secret = field(&hook, "secret").and_then(|value| value.dyn_into::<js_sys::Function>().ok());
-        Some(Hook { hook, accounts, secret })
+        Some(Hook { hook, accounts, display_names, secret })
     }
 
     /// Whether the page names accounts of its own.
@@ -121,10 +133,19 @@ impl Hook {
     /// the status bar (the log gets no address).
     pub(crate) fn add_accounts(&self, app: &mut MailApp) {
         for p in &self.accounts {
-            if app.session.mailbox.accounts.iter().any(|a| a.email.trim().eq_ignore_ascii_case(&p.email)) {
+            let display = self.display_names.iter().find(|(email, _)| email.eq_ignore_ascii_case(&p.email)).map(|(_, name)| name.clone());
+            let here = app.session.mailbox.accounts.iter().find(|a| a.email.trim().eq_ignore_ascii_case(&p.email)).map(|a| (a.id, a.display_name.clone()));
+            if let Some((id, has)) = here {
+                // (The server's name for whose mailbox it is, when it says mail goes out under it.)
+                if let Some(name) = display.filter(|name| *name != has) {
+                    let _ = app.execute("account.edit", json!({"id": id, "displayName": name}));
+                }
                 continue;
             }
             let mut params = json!({"email": p.email, "kind": "jmap", "jmap": {"session": p.session, "bearer": p.bearer}});
+            if let Some(name) = display {
+                params["displayName"] = json!(name);
+            }
             if !p.name.is_empty() {
                 params["name"] = json!(p.name);
             }

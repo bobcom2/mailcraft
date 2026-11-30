@@ -53,6 +53,9 @@ pub const WORKING: &[&str] = &[
     // too, #566).
     "Sender",
     "Sensitivity",
+    // (Hestia build.) The mark the organisation's own mail server puts on mail one of its
+    // signed-in mailboxes sent, and takes off everything else (`Session::sender_internal`).
+    "X-Hestia-Internal",
     // An automatic reply, an out-of-office one say (a rule's condition, #566; one in a block kept
     // before is read there too, `Message::is_automatic_reply`).
     "Auto-Submitted",

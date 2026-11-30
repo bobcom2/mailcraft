@@ -564,7 +564,13 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
                     const TAG_GAP: f32 = 6.0;
                     let room = ui.available_width();
                     let external = warnings::external(app, m);
-                    let tag_room = if external { warnings::external_tag_width(ui, &t) + TAG_GAP } else { 0.0 };
+                    // (Hestia build: Internal beside a sender of the organisation, Confidential on a
+                    // message marked so.)
+                    let internal = !external && warnings::internal(app, m);
+                    let marked_confidential = m.sensitivity() == mailcraft_model::Sensitivity::Confidential;
+                    let tag_room = if external { warnings::external_tag_width(ui, &t) + TAG_GAP } else { 0.0 }
+                        + if internal { warnings::word_tag_width(ui, &t, "Internal") + TAG_GAP } else { 0.0 }
+                        + if marked_confidential { warnings::word_tag_width(ui, &t, "Confidential") + TAG_GAP } else { 0.0 };
                     let has_address = !m.from.name.is_empty();
                     let looks_like_address = mailcraft_model::confusables::as_seen(&m.from.name, 1_000).contains('@');
                     let name = egui::RichText::new(m.from.display().to_string()).font(semibold(13.0)).color(if looks_like_address {
@@ -598,6 +604,14 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
                             if place == Place::Pane {
                                 app.hit.add("externalTag", m.id, tag.rect);
                             }
+                        }
+                        if internal {
+                            ui.add_space(TAG_GAP);
+                            warnings::word_tag(ui, &t, "Internal", "This message came from inside your organisation.", Some(t.green));
+                        }
+                        if marked_confidential {
+                            ui.add_space(TAG_GAP);
+                            warnings::word_tag(ui, &t, "Confidential", "The sender marked this message as confidential.", Some(t.red));
                         }
                     };
 

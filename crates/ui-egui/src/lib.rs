@@ -202,6 +202,7 @@ pub mod motion;
 mod motion_tests;
 mod move_contacts;
 mod move_items;
+mod share_folder;
 #[cfg(test)]
 mod move_items_tests;
 pub mod nav;
@@ -1211,6 +1212,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         r#"{"name": string (signature; or "account": number for its default)} — desktop owner only; opens the system file picker"#,
     ),
     ("ui.tab", "Show Ribbon Tab", "Ribbon", r#"{"tab": "Home"|"Send / Receive"|"Folder"|"View"|"Help"}"#),
+    ("ui.shareFolder", "Share Folder", "Folder › Share", "{}"),
     ("ui.backstage", "File", "Ribbon", r#"{"value"?: bool, "page"?: "info"|"open"|"options"|"about"}"#),
     ("ui.collapseRibbon", "Collapse the Ribbon", "Ribbon", r#"{"value"?: bool}"#),
     ("ui.ribbonMode", "Ribbon Layout", "View › Layout", r#"{"value": "simplified"|"classic"}"#),
@@ -2495,6 +2497,37 @@ impl MailApp {
         }
     }
 
+    /// Share Folder (Hestia): hand the folder in view to the page that hosts the browser build,
+    /// `window.mailcraftShareFolder(json)`, which asks who to share it with and has its server
+    /// do it. What it is told: the account's address, the folder's names from the top, the
+    /// server's id of it (none for a folder the server hasn't got) and its kind.
+    fn share_folder(&mut self) -> Result<Value, String> {
+        let mb = &self.session.mailbox;
+        let Some(folder) = mb.folder(self.session.view.folder) else { return Err("No folder is open".into()) };
+        let email = mb.account(folder.account).map(|a| a.email.clone()).unwrap_or_default();
+        let mut path: Vec<String> = vec![folder.name.clone()];
+        let mut at = folder.parent;
+        while let Some(parent) = at.and_then(|id| mb.folder(id)) {
+            if path.len() >= 20 {
+                break;
+            }
+            path.push(parent.name.clone());
+            at = parent.parent;
+        }
+        path.reverse();
+        let detail = json!({
+            "email": email,
+            "path": path,
+            "server": folder.server.as_ref().map(|s| s.id.clone()),
+            "kind": format!("{:?}", folder.kind).to_lowercase(),
+        })
+        .to_string();
+        let place = path.join(" › ");
+        let dialog = share_folder::ShareFolder::open(place, &detail)?;
+        self.set_dialog(Some(dialogs::Dialog::ShareFolder(dialog)));
+        Ok(json!({}))
+    }
+
     /// Put `next` in place of the dialog that is open. A dialog a compose window opened stays
     /// that window's only until the dialog is replaced: the window that opened this one claims it
     /// afterwards ([`windows::compose_window`]), and any other replacement is the main window's,
@@ -2975,6 +3008,7 @@ impl MailApp {
             "ui.confirmServers" => self.confirm_servers(),
             "ui.dismissSettingsNotice" => settings_notice::dismiss(self),
             "ui.dismissSoftwareNotice" => software::dismiss(self),
+            "ui.shareFolder" => self.share_folder(),
             "ui.tab" => {
                 let Some(tab) = s("tab") else { return Some(Err("missing `tab`".into())) };
                 if tab == "File" {

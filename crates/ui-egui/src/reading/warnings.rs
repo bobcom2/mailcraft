@@ -272,6 +272,37 @@ pub(super) fn external_tag(ui: &mut Ui, t: &Tokens) -> egui::Response {
         .on_hover_text(tl!("This message came from outside your organisation."))
 }
 
+/// (Hestia build.) A tag like the External one, with another word: Internal for a sender of the
+/// owner's organisation, Confidential for a message that says so of itself.
+pub(super) fn word_tag_width(ui: &Ui, t: &Tokens, word: &str) -> f32 {
+    ui.painter().layout_no_wrap(word.to_string(), regular(10.5), t.text_dim).size().x + 8.0 + 2.0 + 6.0 + ui.spacing().item_spacing.x
+}
+
+pub(super) fn word_tag(ui: &mut Ui, t: &Tokens, word: &str, tip: &str, hue: Option<egui::Color32>) -> egui::Response {
+    egui::Frame::NONE
+        .stroke(egui::Stroke::new(1.0, hue.unwrap_or(t.border_strong)))
+        .corner_radius(3.0)
+        .inner_margin(egui::Margin { left: 4, right: 4, top: 0, bottom: 0 })
+        .show(ui, |ui| ui.add(egui::Label::new(egui::RichText::new(word).font(regular(10.5)).color(hue.unwrap_or(t.text_dim))).selectable(false)))
+        .response
+        .on_hover_text(tip)
+}
+
+/// Whether `m` came from inside the owner's organisation (worked out once for a message, while
+/// it is the one shown).
+pub(super) fn internal(app: &mut MailApp, m: &Message) -> bool {
+    thread_local! {
+        static LAST: std::cell::RefCell<Option<(mailcraft_model::Id, String, u64, bool)>> = const { std::cell::RefCell::new(None) };
+    }
+    let rev = app.session.rev();
+    if let Some(known) = LAST.with(|last| last.borrow().as_ref().filter(|(id, from, at, _)| *id == m.id && *from == m.from.email && *at == rev).map(|l| l.3)) {
+        return known;
+    }
+    let inside = app.session.sender_internal(m);
+    LAST.with(|last| *last.borrow_mut() = Some((m.id, m.from.email.clone(), rev, inside)));
+    inside
+}
+
 /// Whether `m`'s row in the list wears the warning mark: a warning, not a caution (the server
 /// says its checks failed, its name hides another address, or it names a brand whose domains
 /// the sender's isn't one of). Worked out for the rows on screen, without reading bodies.

@@ -28,6 +28,10 @@ mod fetch;
 #[cfg(target_arch = "wasm32")]
 mod jmap;
 #[cfg(target_arch = "wasm32")]
+mod pictures;
+#[cfg(target_arch = "wasm32")]
+mod directory;
+#[cfg(target_arch = "wasm32")]
 mod web;
 
 #[cfg(target_arch = "wasm32")]

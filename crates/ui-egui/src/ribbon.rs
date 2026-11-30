@@ -927,6 +927,7 @@ pub(crate) const FONT_SIZES: [u8; 12] = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 2
 fn message(app: &MailApp) -> Tab {
     let importance = app.session.compose.as_ref().map(|c| c.importance);
     let read_receipt = app.session.compose.as_ref().is_some_and(|c| c.read_receipt);
+    let confidential = app.session.compose.as_ref().is_some_and(|c| c.confidential);
     let delayed = crate::send_later::delay_is_on(app);
     let look = look_now(app);
     let painting = app.session.doc().is_some_and(|(b, _)| b.painter().is_some());
@@ -983,6 +984,9 @@ fn message(app: &MailApp) -> Tab {
                 Item::small("lowImportance", "Low Importance", "Low Importance", "compose.lowImportance", no())
                     .checked(importance == Some(Importance::Low))
                     .at(4, 4),
+                Item::small("lock", "Confidential", "Mark the message as confidential", "compose.confidential", no())
+                    .checked(confidential)
+                    .at(4, 4),
                 Item::small("reply", "Direct Replies To", "Have replies sent to other addresses", "compose.replyTo", no()).at(4, 6),
                 Item::small("read", "Request a Read Receipt", "Ask to be told when the message is read", "compose.readReceipt", no())
                     .checked(read_receipt)
@@ -993,7 +997,7 @@ fn message(app: &MailApp) -> Tab {
         .classic_rows(&[
             &["compose.highImportance", "compose.readReceipt"],
             &["compose.lowImportance", "compose.replyTo"],
-            &["composeFollowUp", "compose.delay"],
+            &["composeFollowUp", "compose.delay", "compose.confidential"],
         ]),
         g(
             "Format",
@@ -1202,6 +1206,8 @@ fn folder(app: &MailApp) -> Tab {
                 Item::big("delete", "Delete\nFolder", "folder.delete", no()).at(1, 2),
             ],
         ),
+        // (Hestia: the page that hosts the browser build shares the folder on its server.)
+        g("Share", vec![Item::big("people", "Share\nFolder", "ui.shareFolder", no()).at(1, 2)]),
         g(
             "Clean Up",
             vec![

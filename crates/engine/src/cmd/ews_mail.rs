@@ -143,7 +143,14 @@ fn named_account(s: &Session, v: &Value) -> Result<Id, CmdError> {
 /// Whether `account` is an Exchange server account whose server can be asked (for its address
 /// list, People's Address Book).
 pub fn has_address_list(mb: &Mailbox, account: Id) -> bool {
-    ews_account(mb, account).is_ok()
+    ews_account(mb, account).is_ok() || jmap_directory_account(mb, account).is_some()
+}
+
+/// (Hestia build.) The JMAP account whose organisation's address list the host can ask its page
+/// for: the first one, which is the owner's own mailbox (the mailboxes shared with them come
+/// after it, and are the same organisation's).
+fn jmap_directory_account(mb: &Mailbox, account: Id) -> Option<&Account> {
+    mb.accounts.iter().find(|a| a.kind == AccountKind::Jmap).filter(|a| a.id == account)
 }
 
 /// The account `account` and the server it is reached at, when it is an Exchange server account
@@ -322,7 +329,8 @@ pub fn ews_resolve_request(s: &Session, texts: &[String]) -> Result<EwsResolveRe
 /// What the address list of the Exchange server account `account` is asked for `texts` (People's
 /// Address Book: what the owner searches for).
 pub fn ews_resolve_request_for(s: &Session, account: Id, texts: &[String]) -> Result<EwsResolveRequest, CmdError> {
-    let (a, server) = ews_account(&s.mailbox, account)?;
+    let directory = jmap_directory_account(&s.mailbox, account);
+    let ews = if directory.is_none() { Some(ews_account(&s.mailbox, account)?) } else { None };
     let mut asked: Vec<String> = Vec::new();
     for text in texts {
         let text = one_line(text, MAX_RESOLVE_TEXT);
@@ -330,6 +338,11 @@ pub fn ews_resolve_request_for(s: &Session, account: Id, texts: &[String]) -> Re
             asked.push(text);
         }
     }
+    if let Some(a) = directory {
+        let url = a.jmap.as_ref().map(|server| server.session.clone()).unwrap_or_default();
+        return Ok(EwsResolveRequest { account, email: a.email.clone(), url, texts: asked, ..Default::default() });
+    }
+    let Some((a, server)) = ews else { return Err(fail("the account has no address list")) };
     Ok(EwsResolveRequest {
         account,
         email: a.email.clone(),

@@ -96,6 +96,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .when_writing(needs_compose)
             .params(r#"{"days": 1-365 | "at": number | "YYYY-MM-DDTHH:MM", or "clear": true} — remind me if nobody replies: once the message has gone, after that many days (or at that time), if nobody it went to has replied in its conversation by then, a reminder is raised and the message flagged; a reply is noticed when the time comes, and then there is no reminder. Kept on this computer only"#),
         CommandSpec::new("compose.highImportance", "High Importance", "Message › Tags", high_importance).pure().when_writing(needs_compose),
+        CommandSpec::new("compose.confidential", "Confidential", "Message › Tags", confidential).pure().when_writing(needs_compose),
         CommandSpec::new("compose.lowImportance", "Low Importance", "Message › Tags", low_importance).pure().when_writing(needs_compose),
         CommandSpec::new("compose.send", "Send", "Message", send)
             .key("Mod+Enter / Alt+S")
@@ -1270,6 +1271,7 @@ fn reopened(s: &Session, m: &Message) -> Compose {
         // A reminder kept with a draft is "if nobody replies" for the days it was given as, or the time.
         follow_up: m.follow_up.filter(|f| f.if_no_reply).map(|f| if f.days > 0 { FollowUpPlan::Days(f.days) } else { FollowUpPlan::At(f.at) }),
         read_receipt: asked_receipt(m),
+        confidential: m.sensitivity() == mailcraft_model::Sensitivity::Confidential,
         send_at: m.send_at,
         in_reply_to: m.in_reply_to.clone(),
         references: m.references.clone(),
@@ -1809,6 +1811,14 @@ fn toggle_importance(s: &mut Session, level: Importance) -> CmdResult {
     Ok(json!({"importance": c.importance}))
 }
 
+/// (Hestia build.) Confidential: on or off for the message being written.
+fn confidential(s: &mut Session, _: &Value) -> CmdResult {
+    let c = compose_mut(s)?;
+    c.confidential = !c.confidential;
+    c.dirty = true;
+    Ok(json!({"confidential": c.confidential}))
+}
+
 fn high_importance(s: &mut Session, _: &Value) -> CmdResult {
     toggle_importance(s, Importance::High)
 }
@@ -1875,6 +1885,7 @@ fn build_as(s: &Session, c: &Compose, strict: bool, message_id: Option<&str>) ->
         read: true,
         importance: c.importance,
         read_receipt: c.read_receipt,
+        headers: if c.confidential { vec![("Sensitivity".to_string(), "Company-Confidential".to_string())] } else { Vec::new() },
         follow_up: c.follow_up.map(|plan| {
             let (at, days) = match plan {
                 FollowUpPlan::Days(d) => (now.saturating_add(i64::from(d).saturating_mul(86_400)), d),

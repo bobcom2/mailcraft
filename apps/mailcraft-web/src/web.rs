@@ -60,6 +60,8 @@ pub fn start() {
                     let build: mailcraft_ui_egui::opening::Build = Box::new(move |arrival| {
                         let mut services = services(build_inbox, ctx.clone());
                         crate::jmap::install(&mut services, &ctx, hook.clone());
+                        crate::pictures::install(&mut services, &ctx);
+                        crate::directory::install(&mut services, &ctx);
                         let mut session = Session::new(arrival.mailbox);
                         // The browser trusts no certification authority for mail (#30): handed in as
                         // none, so that its signers say so, not that they are still being read.

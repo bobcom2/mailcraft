@@ -41,6 +41,8 @@ pub enum Dialog {
     /// Move Items or Copy Items (#1176): the folder for Move to Folder or Copy to Folder, when
     /// it was run without one; runs `mail.move` or `mail.copy`.
     MoveItems(crate::move_items::MoveItems),
+    /// Share Folder (Hestia build): who a folder is shared with on its server.
+    ShareFolder(crate::share_folder::ShareFolder),
     /// Add Reminder on the selected messages, or Follow Up › Choose a date… in the message being
     /// written (#948); runs `mail.reminder` or `compose.followUp`.
     AddReminder(crate::reminder_dialog::AddReminder),
@@ -314,6 +316,7 @@ impl Dialog {
             Dialog::Folder { .. } => "folder",
             Dialog::GoToDate { .. } => "goToDate",
             Dialog::MoveItems(d) => d.name(),
+            Dialog::ShareFolder(d) => d.name(),
             Dialog::AddReminder(d) => d.name(),
             Dialog::ReplyTo { .. } => "replyTo",
             Dialog::SendLater(d) => d.name(),
@@ -2500,6 +2503,11 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
             let mut outcome = crate::move_items::Outcome::Open;
             let open = window(ctx, d.title(), 400.0, |ui| outcome = d.ui(ui, app, &t, enter));
             close |= !open || matches!(outcome, crate::move_items::Outcome::Close);
+        }
+        Dialog::ShareFolder(d) => {
+            let mut done = false;
+            let open = window(ctx, "Share Folder", 460.0, |ui| done = d.ui(ui, &t, enter));
+            close |= !open || done;
         }
         Dialog::AddReminder(d) => {
             let mut outcome = crate::reminder_dialog::Outcome::Open;

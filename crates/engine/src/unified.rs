@@ -15,7 +15,8 @@ pub const KINDS: [FolderKind; 5] = [FolderKind::Inbox, FolderKind::Drafts, Folde
 /// The folders of `kind` the list shows: each account's top-level one, shared mailboxes' too, in
 /// the folder pane's order.
 pub fn folders(mb: &Mailbox, kind: FolderKind) -> Vec<Id> {
-    mb.accounts_in_order().into_iter().filter_map(|a| mb.folder_of_kind(a.id, kind)).collect()
+    let nothing = crate::cmd::folder::standing_for_nothing(mb);
+    mb.accounts_in_order().into_iter().filter_map(|a| mb.folder_of_kind(a.id, kind)).filter(|id| !nothing.contains(id)).collect()
 }
 
 /// Whether the folder pane offers All Accounts: two mailboxes at least (accounts, or an account

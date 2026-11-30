@@ -64,6 +64,11 @@ impl MailApp {
     /// the one typed this session, or else the one the operating system was asked to remember (what
     /// the background read of the store brought, never the store itself, #613).
     pub(crate) fn ews_secret(&self, account: Id) -> Option<String> {
+        // (Hestia build: a JMAP account's address list is the hosting page's, which signed the
+        // owner in itself. Nothing is handed over.)
+        if self.session.mailbox.account(account).is_some_and(|a| a.kind == mailcraft_model::AccountKind::Jmap) {
+            return Some(String::new());
+        }
         let account = self.ews_credential_account(account);
         if let Some(typed) = self.passwords.get(&account) {
             return Some(typed.clone());

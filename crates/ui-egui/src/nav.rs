@@ -296,7 +296,15 @@ fn visible(mailbox: &Mailbox, folded: &[Id], account: Id) -> Vec<(Folder, usize,
 /// folders however many accounts there are, each list in the order the pane shows it.
 fn trees(mailbox: &Mailbox, wanted: impl Fn(Id) -> bool) -> HashMap<Id, Tree<'_>> {
     let mut trees: HashMap<Id, Tree> = HashMap::new();
+    // (Hestia: folders of another mailbox shared one by one.) A JMAP account whose server has
+    // folders but no Inbox is those folders and nothing else: the standard folders this mailbox
+    // keeps for every account (Inbox, Drafts, Sent Items, Outbox…) have nothing there to stand
+    // for, and aren't listed.
+    let nothing = mailcraft_engine::cmd::folder::standing_for_nothing(mailbox);
     for f in mailbox.folders.iter().filter(|f| wanted(f.account)) {
+        if nothing.contains(&f.id) {
+            continue;
+        }
         trees.entry(f.account).or_default().entry(f.parent).or_default().push(f);
     }
     for tree in trees.values_mut() {
