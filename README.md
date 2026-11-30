@@ -5,7 +5,8 @@
 > - Folder › Share Folder, and shared-folder mailboxes that list only what was shared;
 > - pictures on the web, fetched through the server;
 > - People's Address Book and Check Names for the mailboxes of the mail domain;
-> - the From name from the panel, an Internal tag, a Confidential tag and a Confidential toggle when writing.
+> - the From name from the panel, an Internal tag, a Confidential tag and a Confidential toggle when writing;
+> - an account panel under the picture at the top right: Sign out, Open another mailbox (one shared with you), Sign in with a different account, and switching between mailboxes.
 >
 > The server side and a ready-built copy: [bobcom2/hestia-mailcraft](https://github.com/bobcom2/hestia-mailcraft).
 > Everything below is MailCraft's own README.
