@@ -2509,13 +2509,13 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
         }
         Dialog::OpenMailbox(d) => {
             let mut outcome = crate::account_panel::Outcome::Open;
-            let open = window(ctx, "Open Another Mailbox", 400.0, |ui| outcome = d.ui(ui, &t, enter));
+            let open = window(ctx, d.title(), 400.0, |ui| outcome = d.ui(ui, &t, enter));
             match outcome {
                 crate::account_panel::Outcome::Open => close |= !open,
                 crate::account_panel::Outcome::Close => close = true,
-                crate::account_panel::Outcome::Opened { email, session } => {
+                crate::account_panel::Outcome::Opened { email, session, name } => {
                     close = true;
-                    crate::account_panel::opened(app, &email, &session);
+                    crate::account_panel::opened(app, &email, &session, &name);
                 }
             }
         }

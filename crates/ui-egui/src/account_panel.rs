@@ -4,17 +4,22 @@
 //! opens. Whose mailbox is in view, with its organisation's name and Sign out; Open another
 //! mailbox; and the other mailboxes of the window, each a click away.
 //!
-//! Signing out and opening another mailbox are the hosting page's: it signed the owner in, and
-//! holds what the mailboxes are opened with. Sign out is offered when the page has
-//! `window.mailcraftSignOut()`. Open another mailbox, when it has
-//! `window.mailcraftOpenMailbox(json)`, asks for an address and its password in a dialog
-//! ([`OpenMailbox`]), hands them to the page and never keeps them; what the page makes of them
-//! comes back as `window.mailcraftMailboxState`, a JSON text:
+//! Signing out and adding a mailbox are the hosting page's: it signed the owner in, and holds what
+//! the mailboxes are opened with. Sign out is offered when the page has `window.mailcraftSignOut()`.
 //!
-//! `{"status": "idle" | "busy" | "ok" | "error", "message"?: string, "email"?: string, "session"?: string}`
+//! - **Open another mailbox**, when the page has `window.mailcraftOpenMailbox(json)`: a mailbox
+//!   somebody shared with the owner, by its address alone; what the page makes of it comes back
+//!   as `window.mailcraftMailboxState`.
+//! - **Sign in with a different account**, when it has `window.mailcraftSignInAnother(json)`:
+//!   another mailbox, by its address and its own password, which go to the page and are never
+//!   kept here; what comes of it is `window.mailcraftSignInState`.
 //!
-//! `ok` names the mailbox and the address of its JMAP session: it is added as an account, which
-//! the page then holds the credential of.
+//! Each state is a JSON text:
+//!
+//! `{"status": "idle" | "busy" | "ok" | "error", "message"?: string, "email"?: string, "session"?: string, "name"?: string}`
+//!
+//! `ok` names the mailbox, the address of its JMAP session and what to call it: it is added as an
+//! account, which the page then holds the credential of.
 
 use std::cell::Cell;
 
@@ -48,7 +53,7 @@ fn close() {
 /// Whether the hosting page offers the panel anything: without it, the picture opens File › Info
 /// as it always did.
 pub(crate) fn offered() -> bool {
-    host::has("mailcraftSignOut") || host::has("mailcraftOpenMailbox")
+    host::has("mailcraftSignOut") || host::has("mailcraftOpenMailbox") || host::has("mailcraftSignInAnother")
 }
 
 /// The name a mailbox goes by in the panel: its owner's, else what the account is called.
@@ -87,6 +92,7 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
     let mut go_to: Option<Id> = None;
     let mut sign_out = false;
     let mut open_another = false;
+    let mut sign_in_another = false;
     let screen = ctx.content_rect();
     let at = pos2((anchor.max.x - WIDTH).max(screen.min.x + 8.0), anchor.max.y + 6.0);
     let area = egui::Area::new(egui::Id::new("accountPanel")).order(egui::Order::Foreground).fixed_pos(at).show(ctx, |ui| {
@@ -146,6 +152,24 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
                     }
                 });
             }
+            // One more, with its own address and password
+            if host::has("mailcraftSignInAnother") {
+                if others.is_empty() {
+                    ui.add_space(6.0);
+                    ui.separator();
+                }
+                let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::click());
+                let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+                if resp.hovered() {
+                    ui.painter().rect_filled(row, 4.0, t.accent_soft);
+                }
+                let centre = pos2(row.min.x + 22.0, row.center().y);
+                ui.painter().circle_stroke(centre, 15.0, Stroke::new(1.0, t.text_dim));
+                ui.painter().text(centre, egui::Align2::CENTER_CENTER, "+", semibold(16.0), t.text_dim);
+                let room = (row.max.x - row.min.x - 54.0).max(0.0);
+                crate::theme::paint_clipped(ui.painter(), pos2(row.min.x + 48.0, row.center().y), room, "Sign in with a different account", regular(12.5), t.text);
+                sign_in_another = resp.clicked();
+            }
         });
     });
     // A click anywhere else, or Escape, puts it away
@@ -158,11 +182,14 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
         close();
         let _ = app.run("folder.select", json!({"id": folder}));
     }
-    if open_another {
-        close();
-        // (What an earlier try left is forgotten.)
-        let _ = host::call("mailcraftOpenMailbox", "");
-        app.set_dialog(Some(crate::dialogs::Dialog::OpenMailbox(OpenMailbox::default())));
+    for (asked, with_password) in [(open_another, false), (sign_in_another, true)] {
+        if asked {
+            close();
+            let dialog = OpenMailbox { with_password, ..Default::default() };
+            // (What an earlier try left is forgotten.)
+            let _ = host::call(dialog.hook(), "");
+            app.set_dialog(Some(crate::dialogs::Dialog::OpenMailbox(dialog)));
+        }
     }
     if sign_out {
         close();
@@ -170,9 +197,12 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
     }
 }
 
-/// Open another mailbox: the address and the password typed, until the page has taken them.
+/// Open another mailbox (one shared with the owner: its address) or Sign in with a different
+/// account (an address and its password): what is typed, until the page has taken it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct OpenMailbox {
+    /// Sign in with a different account.
+    with_password: bool,
     email: String,
     password: String,
 }
@@ -181,53 +211,86 @@ pub struct OpenMailbox {
 pub(crate) enum Outcome {
     Open,
     Close,
-    /// The page opened it: the mailbox's address, and the address of its JMAP session.
-    Opened { email: String, session: String },
+    /// The page opened it: the mailbox's address, the address of its JMAP session, and what to
+    /// call it.
+    Opened { email: String, session: String, name: String },
 }
 
 impl OpenMailbox {
     /// The name `ui.inspect` reports.
     pub fn name(&self) -> &'static str {
-        "openMailbox"
+        if self.with_password { "signInAnother" } else { "openMailbox" }
+    }
+
+    /// What the dialog is called.
+    pub(crate) fn title(&self) -> &'static str {
+        if self.with_password { "Sign In with a Different Account" } else { "Open Another Mailbox" }
+    }
+
+    /// The page's function it asks, and where the page says what came of it.
+    fn hook(&self) -> &'static str {
+        if self.with_password { "mailcraftSignInAnother" } else { "mailcraftOpenMailbox" }
+    }
+
+    fn state(&self) -> &'static str {
+        if self.with_password { "mailcraftSignInState" } else { "mailcraftMailboxState" }
     }
 
     /// The dialog's body. `enter` is the frame's Enter.
     pub(crate) fn ui(&mut self, ui: &mut Ui, t: &Tokens, enter: bool) -> Outcome {
-        let state = host::state("mailcraftMailboxState");
+        let state = host::state(self.state());
         let status = state.get("status").and_then(Value::as_str).unwrap_or("idle").to_string();
         let text = |key: &str| state.get(key).and_then(Value::as_str).unwrap_or_default().to_string();
         if status == "ok" && !text("email").is_empty() && !text("session").is_empty() {
             self.password.clear();
-            return Outcome::Opened { email: text("email"), session: text("session") };
+            return Outcome::Opened { email: text("email"), session: text("session"), name: text("name") };
         }
         let busy = status == "busy";
         if busy {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
         }
-        ui.label(egui::RichText::new("A mailbox on this mail server that you have the password of. It is added to this window.").color(t.text_dim));
+        let about = if self.with_password {
+            "Another mailbox on this mail server, with its own password. It is added to this window."
+        } else {
+            "A mailbox you were given access to. Type its address."
+        };
+        ui.label(egui::RichText::new(about).color(t.text_dim));
         let address =
             ui.add_enabled(!busy, egui::TextEdit::singleline(&mut self.email).hint_text("Email address").char_limit(FIELD_MAX).desired_width(f32::INFINITY));
         let address = crate::text_menu::field(address);
         if self.email.is_empty() && self.password.is_empty() && status == "idle" {
             crate::text_menu::hold(&address);
         }
-        ui.add_enabled(
-            !busy,
-            egui::TextEdit::singleline(&mut self.password).password(true).hint_text("Password").char_limit(FIELD_MAX).desired_width(f32::INFINITY),
-        );
+        if self.with_password {
+            ui.add_enabled(
+                !busy,
+                egui::TextEdit::singleline(&mut self.password).password(true).hint_text("Password").char_limit(FIELD_MAX).desired_width(f32::INFINITY),
+            );
+        }
         if status == "error" {
             let message = text("message");
             ui.label(egui::RichText::new(if message.is_empty() { "The mailbox couldn't be opened." } else { message.as_str() }).color(t.red));
         }
-        let ready = !busy && self.email.trim().contains('@') && !self.password.is_empty();
-        let (ok, cancel) = crate::dialogs::buttons(ui, if busy { "Opening…" } else { "Open" }, ready);
+        let ready = !busy && !self.email.trim().is_empty() && (!self.with_password || (self.email.contains('@') && !self.password.is_empty()));
+        let label = match (busy, self.with_password) {
+            (true, true) => "Signing in…",
+            (true, false) => "Opening…",
+            (false, true) => "Sign in",
+            (false, false) => "Open",
+        };
+        let (ok, cancel) = crate::dialogs::buttons(ui, label, ready);
         if cancel {
             self.password.clear();
             return Outcome::Close;
         }
         if (ok || enter) && ready {
-            let asked = json!({"email": self.email.trim(), "password": self.password}).to_string();
-            if host::call("mailcraftOpenMailbox", &asked).is_err() {
+            let asked = if self.with_password {
+                json!({"email": self.email.trim(), "password": self.password})
+            } else {
+                json!({"email": self.email.trim()})
+            }
+            .to_string();
+            if host::call(self.hook(), &asked).is_err() {
                 return Outcome::Close;
             }
         }
@@ -237,12 +300,13 @@ impl OpenMailbox {
 
 /// Add the mailbox the page opened as an account of the window (when it isn't one already), and
 /// go to it.
-pub(crate) fn opened(app: &mut MailApp, email: &str, session: &str) {
+pub(crate) fn opened(app: &mut MailApp, email: &str, session: &str, name: &str) {
+    let name = if name.trim().is_empty() { email } else { name.trim() };
     let here = |app: &MailApp| {
         app.session.mailbox.accounts.iter().find(|a| a.email.trim().eq_ignore_ascii_case(email.trim()) && a.jmap.as_ref().is_some_and(|j| j.session == session)).map(|a| a.id)
     };
     if here(app).is_none() {
-        if let Err(e) = app.execute("account.add", json!({"email": email, "name": email, "kind": "jmap", "jmap": {"session": session, "bearer": false}})) {
+        if let Err(e) = app.execute("account.add", json!({"email": email, "name": name, "kind": "jmap", "jmap": {"session": session, "bearer": false}})) {
             app.status(e);
             return;
         }
