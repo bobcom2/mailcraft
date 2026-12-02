@@ -488,6 +488,23 @@ fn only_the_pictures_the_pane_drew_are_carried() {
     assert!(!carried.contains("SUMMARY") && !carried.contains("ABBR"), "{carried}");
 }
 
+/// A picture in a stray cell, then one in a box or a table after it: the pane draws them in the
+/// order they were written, as the quote carries them; a box or a table there ends the table the
+/// stray cell started, as text does (the first case is one proptest found).
+#[test]
+fn a_quote_keeps_the_order_the_pane_drew_its_pictures_in() {
+    let (e, f) = ("<img src=\"https://p.example/e.png\" alt=\"E\">", "<img src=\"https://p.example/f.png\" alt=\"F\">");
+    for html in [
+        format!("<td>{e}</td><div style=\"background-image:url(data:image/png;base64,AAAA)\"><img class=t{}", &f[4..]),
+        format!("<td>{e}</td><div style=\"background:#f00\">{f}</div>"),
+        format!("<td>{e}</td><table><tr><td>{f}</td></tr></table>"),
+        format!("<table><tr><td>{e}</td></tr><div style=\"background:#f00\">{f}</div></table>"),
+    ] {
+        assert_pictures_within(&html, &[Env::for_pane(1.0, false)]);
+        assert_pictures_within(&html, &[]);
+    }
+}
+
 /// Text of a size the reading pane shows (a percentage under a large parent) is quoted.
 #[test]
 fn text_the_pane_shows_at_its_largest_size_is_quoted() {

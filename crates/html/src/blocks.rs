@@ -2605,6 +2605,8 @@ impl Builder {
         let source = if self.frames.len() < MAX_TABLE_DEPTH { self.bg_source(tag, &css, true) } else { None };
         // (Decoded when the table is made, if it stays: [`Builder::end_table`].)
         let bg_picture = Self::bg_pending(source, &css);
+        // (A table after a stray cell ends the table that cell started, as text there does.)
+        self.settle();
         let build = TableBuild {
             rows: Vec::new(),
             row_group_start: 0,
@@ -3291,6 +3293,11 @@ impl Builder {
                 bg_picture,
             }),
         };
+        // (A box after a stray cell ends the table that cell started, as text there does: it
+        // comes after that table, not before it.)
+        if boxed {
+            self.settle();
+        }
         if margin_above {
             self.want_space(1);
         }
