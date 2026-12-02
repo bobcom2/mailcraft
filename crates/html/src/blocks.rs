@@ -2053,9 +2053,10 @@ impl Builder {
     }
 
     /// Text or a picture outside every cell of a table that only a stray `<tr>` or `<td>` started
-    /// ends that table: it comes after it, not before.
+    /// ends that table: it comes after it, not before. Never under hidden content: closing the
+    /// table there would close what hides it too, and show what it hides.
     fn settle(&mut self) {
-        if self.implied == 0 {
+        if self.implied == 0 || self.hidden > 0 || self.template > 0 {
             return;
         }
         let mut target = None;

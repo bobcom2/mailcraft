@@ -505,6 +505,26 @@ fn a_quote_keeps_the_order_the_pane_drew_its_pictures_in() {
     }
 }
 
+/// What is hidden after a stray cell stays hidden: a table, a box, text or a picture inside it
+/// doesn't end the hidden element along with the table the stray cell started.
+#[test]
+fn hidden_content_after_a_stray_cell_stays_hidden() {
+    for hide in ["<div hidden>", "<div style=\"display:none\">"] {
+        for inner in [
+            "<table><tr><td>SECRET</td></tr></table>",
+            "<div style=\"background:#f00\">SECRET</div>",
+            "SECRET",
+            "<img src=\"https://img.example/x.png\" alt=\"SECRET\">",
+        ] {
+            let html = format!("<td>A</td>{hide}{inner}</div><p>B</p>");
+            assert_eq!(shown(&html), "AB", "{html}");
+            for q in quoted(&html) {
+                assert!(!q.contains("SECRET") && !q.contains('S'), "{html}: {q}");
+            }
+        }
+    }
+}
+
 /// Text of a size the reading pane shows (a percentage under a large parent) is quoted.
 #[test]
 fn text_the_pane_shows_at_its_largest_size_is_quoted() {
