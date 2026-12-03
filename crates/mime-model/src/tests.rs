@@ -40,7 +40,10 @@ fn expected(m: &Message, opts: &WriteOptions) -> Message {
     if html.is_some() {
         attachments.sort_by_key(|a| !a.inline);
     }
+    // What the HTML hides, with the alt text of a picture the pane draws.
+    let hidden_text = html.as_deref().map(|h| mailcraft_html::text_and_hidden(h).1).unwrap_or_default();
     Message {
+        hidden_text,
         message_id: m.message_id.clone(),
         in_reply_to: m.in_reply_to.clone(),
         references: m.references.clone(),

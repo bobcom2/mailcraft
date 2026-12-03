@@ -121,12 +121,34 @@ pub struct Matching<'a> {
     pub me: &'a str,
     /// The zone whose clock the days of [`Condition::ReceivedBetween`] are by.
     pub zone: Zone,
+    /// What the reading pane shows of the body, worked out once for every rule that reads it
+    /// ([`Mailbox::rules_text`](crate::Mailbox::rules_text)); `None`: worked out when read.
+    pub shown: Option<&'a str>,
 }
 
 impl Default for Matching<'_> {
     fn default() -> Self {
-        Matching { addresses_only: false, me: "", zone: Zone::fixed(0).unwrap_or_else(Zone::system) }
+        Matching { addresses_only: false, me: "", zone: Zone::fixed(0).unwrap_or_else(Zone::system), shown: None }
     }
+}
+
+/// How much HTML the rules read of mail as it comes, in one period of [`RULE_PERIOD`] (bytes,
+/// each look of a body counting once, as [`crate::shown::ShownBudget`]): some half a second of
+/// reading. The first body of a period is read whatever it costs, so each period gets one read. A
+/// message whose body doesn't fit has its rules wait, unrun, for a later period
+/// ([`RulesWaiting::deferred`]).
+pub const RULE_WORK: u64 = 16 << 20;
+
+/// How often [`RULE_WORK`] is given again.
+pub const RULE_PERIOD: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// What is left of [`RULE_WORK`] ([`Mailbox::rule_work`](crate::Mailbox::rule_work)).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RuleWork {
+    /// Bytes that may still be read.
+    pub left: u64,
+    /// Nothing has been read yet this period: the next body is read whatever it costs.
+    pub fresh: bool,
 }
 
 /// The clock a rule runs by: when "today" is for a flag it sets, and the hour its due day ends.
@@ -143,9 +165,15 @@ pub struct RuleClock {
 /// MailCraft's note saying so ([`Message::not_downloaded`], which a sender can't set), not the
 /// message's own; nor of one whose text kept beside the mailbox couldn't be brought in, whose text
 /// may be MailCraft's note saying that ([`crate::KeptBody::failed`]). Either is partly here, and a
-/// rule that reads its text can't tell yet.
-fn own_text(m: &Message) -> &str {
-    if m.not_downloaded > 0 || m.kept.as_deref().is_some_and(|k| k.failed) { "" } else { &m.body.text }
+/// rule that reads its text can't tell yet. What it reads is what the reading pane shows
+/// ([`Message::shown_text`]), never a text part the owner isn't shown.
+/// Worked out once for all the rules ([`Matching::shown`]) when it is given.
+fn own_text<'a>(m: &'a Message, how: &Matching<'a>) -> std::borrow::Cow<'a, str> {
+    if m.not_downloaded > 0 || m.kept.as_deref().is_some_and(|k| k.failed) {
+        "".into()
+    } else {
+        how.shown.map_or_else(|| m.shown_text(), std::borrow::Cow::Borrowed)
+    }
 }
 
 /// Whether one of `words` (an empty one looks for nothing) is in one of `texts`, whatever the
@@ -184,7 +212,7 @@ impl Condition {
             Condition::FromContains(w) => any(w, &|t| person(&m.from, t)),
             Condition::ToContains(w) => any(w, &|t| m.to.iter().chain(&m.cc).any(|a| person(a, t))),
             Condition::SubjectContains(w) => any(w, &|t| contains_ci(&m.subject, t)),
-            Condition::BodyContains(w) => any_in(w, &[own_text(m), &m.hidden_text]),
+            Condition::BodyContains(w) => any_in(w, &[&own_text(m, how), &m.hidden_text]),
             Condition::HasAttachment => m.has_attachments(),
             Condition::Importance(i) => m.importance == *i,
             Condition::From(people) => people.iter().any(|p| is(&m.from, p)),
@@ -194,7 +222,7 @@ impl Condition {
             Condition::CcMe => m.cc.iter().any(me),
             Condition::ToOrCcMe => m.to.iter().chain(&m.cc).any(me),
             Condition::NotToMe => !how.me.trim().is_empty() && !m.to.iter().any(me),
-            Condition::SubjectOrBodyContains(w) => any_in(w, &[&m.subject, own_text(m), &m.hidden_text]),
+            Condition::SubjectOrBodyContains(w) => any_in(w, &[&m.subject, &own_text(m, how), &m.hidden_text]),
             Condition::HeaderContains(w) => {
                 let lines = m.header_lines_lowered();
                 any_in(w, &lines.iter().map(String::as_str).collect::<Vec<_>>())
@@ -289,6 +317,12 @@ impl Condition {
     /// Whether it reads the body, which has to be in memory for it.
     pub fn reads_body(&self) -> bool {
         matches!(self, Condition::BodyContains(_) | Condition::SubjectOrBodyContains(_) | Condition::MeetingRequest)
+    }
+
+    /// Whether it reads what the reading pane shows of the body ([`Message::shown_text`]), which
+    /// costs as much as the sender makes it.
+    pub fn reads_text(&self) -> bool {
+        matches!(self, Condition::BodyContains(_) | Condition::SubjectOrBodyContains(_))
     }
 
     /// Whether it reads the address of the account whose mail it is ([`Matching::me`]).
@@ -619,6 +653,15 @@ pub struct RulesWaiting {
     /// alone.
     #[serde(skip_serializing_if = "is_false")]
     pub binned: bool,
+    /// It was here whole, but what the reading pane shows of its body wasn't worked out as it came
+    /// ([`RULE_WORK`]): none of its rules has run yet, and all of them run, in order, once it is
+    /// read ([`Mailbox::run_rules_due`](crate::Mailbox::run_rules_due)).
+    #[serde(skip_serializing_if = "is_false")]
+    pub deferred: bool,
+    /// It was mail its server had before it was read here ([`Mailbox::apply_rules_found`](crate::Mailbox::apply_rules_found)):
+    /// filed, but neither copied nor alerted for, when its rules have their say.
+    #[serde(skip_serializing_if = "is_false")]
+    pub found: bool,
 }
 
 /// What a message carries that a rule reads and an agent may change without asking: its

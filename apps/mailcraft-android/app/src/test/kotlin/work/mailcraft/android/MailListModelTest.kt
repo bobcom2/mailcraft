@@ -32,6 +32,24 @@ class MailListModelTest {
     }
 
     @Test
+    fun whatASearchDidNotGetToIsCarriedAndSaid() {
+        val rows = (0 until PAGE_SIZE).map { FakeMailSource.row(it + 1) }
+        val first = RowsWindow(1uL, 100, 0, rows, unsearched = 7)
+        val s = checkNotNull(ListSnapshot.Empty.with(first))
+        assertEquals(7, s.unsearched)
+        // The latest window says it, on the same revision too.
+        val later = checkNotNull(s.with(window(1uL, 100, 50, PAGE_SIZE)))
+        assertEquals(0, later.unsearched)
+        val ui = MailListUi.Start.copy(query = MailQuery(1uL, search = "invoice"), load = LoadState.Ready, snapshot = s)
+        val said = "7 older messages weren't searched: there wasn't time to read them"
+        assertEquals(said, unsearchedLine(EnglishTexts, ui))
+        assertNull(unsearchedLine(EnglishTexts, ui.copy(query = MailQuery(1uL))))
+        assertNull(unsearchedLine(EnglishTexts, ui.copy(snapshot = later)))
+        // A new query on its way: the rows on screen, and their line, are still the search's.
+        assertEquals(said, unsearchedLine(EnglishTexts, ui.copy(query = MailQuery(1uL), rowsOf = ui.query)))
+    }
+
+    @Test
     fun aWindowNotOnAPageBoundaryIsNotKept() {
         val s = checkNotNull(ListSnapshot.Empty.with(window(1uL, 100, 7, 10)))
         assertTrue(s.heldPages.isEmpty())

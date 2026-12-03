@@ -19,6 +19,9 @@
 mod jmap_rules;
 #[cfg(test)]
 mod jmap_rules_tests;
+mod keep;
+#[cfg(test)]
+mod keep_tests;
 mod page;
 #[cfg(test)]
 mod page_tests;

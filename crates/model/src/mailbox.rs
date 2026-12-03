@@ -1402,6 +1402,11 @@ pub struct Mailbox {
     /// What dates [`Mailbox::categories_found`]: it goes up with each name found.
     #[serde(skip)]
     pub category_stamp: u64,
+    /// How much HTML the rules may still read of mail as it comes ([`crate::RULE_WORK`]; `None`:
+    /// as much as it takes, as Run Rules Now does). A message whose body doesn't fit has its rules
+    /// wait ([`crate::RulesWaiting::deferred`]). Not in the file.
+    #[serde(skip)]
+    pub rule_work: Option<crate::rule::RuleWork>,
     /// The to-dos whose message was moved into another mailbox of the owner's whose server gave
     /// it no new id (between a mailbox and its online archive, #1834 review), by the account it
     /// went into and the message's Internet Message-ID: the copy a later read of that account
@@ -1511,6 +1516,7 @@ impl Default for Mailbox {
             category_renames: BTreeMap::new(),
             category_sweeps: BTreeMap::new(),
             category_stamp: 0,
+            rule_work: None,
             tasks_awaiting_message: BTreeMap::new(),
             moved_across: BTreeMap::new(),
             own_lists_began: 0,
@@ -3521,10 +3527,16 @@ impl Mailbox {
         }
         self.rules_in_order(then.account).into_iter().filter_map(|i| self.rules.get(i)).all(|r| {
             let how = self.rule_matching(r, then.account, zone);
-            r.conditions
-                .iter()
-                .chain(&r.exceptions)
-                .all(|c| c.matches_in(then, &how) == c.matches_in(now, &how) && c.unread_in(then) == c.unread_in(now))
+            // (What the pane shows of a body is read alike when what it is worked out of is the
+            // same, which costs no reading: one that changed is taken to read otherwise.)
+            r.conditions.iter().chain(&r.exceptions).all(|c| {
+                c.unread_in(then) == c.unread_in(now)
+                    && if c.reads_text() {
+                        then.subject == now.subject && same_text(then, now)
+                    } else {
+                        c.matches_in(then, &how) == c.matches_in(now, &how)
+                    }
+            })
         })
     }
 
@@ -3532,7 +3544,7 @@ impl Mailbox {
     /// account's address (for a rule for every account, the account the message is in).
     pub fn rule_matching(&self, rule: &Rule, account: Id, zone: crate::time::Zone) -> crate::Matching<'_> {
         let me = self.account(account).map_or("", |a| a.email.as_str());
-        crate::Matching { addresses_only: self.rule_reads_addresses(rule), me, zone }
+        crate::Matching { addresses_only: self.rule_reads_addresses(rule), me, zone, shown: None }
     }
 
     /// Whether the rules act on the mail of `account` at all: not on a shared mailbox's, whose
@@ -3586,6 +3598,28 @@ impl Mailbox {
         let mut ran = Vec::new();
         let Some((account, listed)) = self.message(id).map(|m| (m.account, m.unfetched)) else { return ran };
         let order: Vec<Rule> = self.rules_in_order(account).into_iter().filter_map(|i| self.rules.get(i).cloned()).collect();
+        // What the pane shows of its body, worked out once for the rules that read it, within
+        // what is left of [`Mailbox::rule_work`]. Past that, none of its rules runs yet: they all
+        // wait, in order, for a later turn ([`Mailbox::run_rules_due`]), and run then as they
+        // would have now.
+        let reads = |r: &Rule| r.conditions.iter().chain(&r.exceptions).any(crate::Condition::reads_text);
+        let text = if order.iter().any(reads) {
+            match self.rules_text(id) {
+                Some(text) => Some(text),
+                None => {
+                    let binned = self.in_deleted_items(id);
+                    if let Ok(m) = self.message_mut(id) {
+                        let rules = order.iter().map(|r| crate::RuleWaiting { rule: r.id, delete_only: false }).collect();
+                        let found = matches!(ruling, Ruling::Found | Ruling::Renumbered);
+                        let marked = Some(crate::Marks::of(m));
+                        m.rules_waiting = Some(Box::new(crate::RulesWaiting { folder: m.folder, rules, marked, binned, deferred: true, found }));
+                    }
+                    return ran;
+                }
+            }
+        } else {
+            None
+        };
         let mut alert = false;
         // A rule that can't tell yet, which may apply after all (and stop the rest), or one that
         // waits to copy it out of its account: the rules after it run as they would if it didn't
@@ -3603,7 +3637,7 @@ impl Mailbox {
             if let Some(server) = rule.server.as_ref().filter(|s| !now && !s.id.is_empty()) {
                 rule.enabled = server.synced_enabled;
             }
-            let how = self.rule_matching(&rule, account, clock.zone);
+            let how = crate::Matching { shown: text.as_deref(), ..self.rule_matching(&rule, account, clock.zone) };
             if !rule.matches_in(m, &how) {
                 let undecided = rule.undecided_in(m, &how);
                 unsure |= undecided;
@@ -3662,7 +3696,7 @@ impl Mailbox {
             m.rule_alert |= alert;
             if !waiting.is_empty() && m.unfetched {
                 let marked = Some(crate::Marks::of(m));
-                m.rules_waiting = Some(Box::new(crate::RulesWaiting { folder: m.folder, rules: waiting, marked, binned }));
+                m.rules_waiting = Some(Box::new(crate::RulesWaiting { folder: m.folder, rules: waiting, marked, binned, ..Default::default() }));
             }
         }
         ran
@@ -3683,6 +3717,17 @@ impl Mailbox {
         if !self.message(id).is_some_and(|m| m.rules_waiting.is_some() && !m.partly_here()) {
             return ran;
         }
+        // What the pane shows of it, within what is left of [`Mailbox::rule_work`], when a rule
+        // that waits reads it: one that doesn't fit waits on, whole, for a later turn.
+        let reads = |r: &crate::RuleWaiting| {
+            self.rules.iter().any(|rule| rule.id == r.rule && rule.conditions.iter().chain(&rule.exceptions).any(crate::Condition::reads_text))
+        };
+        let wants_text = self.message(id).and_then(|m| m.rules_waiting.as_deref()).is_some_and(|w| w.rules.iter().any(reads));
+        let text = match wants_text.then(|| self.rules_text(id)) {
+            Some(None) => return ran,
+            Some(text) => text,
+            None => None,
+        };
         let deleted = self.in_deleted_items(id);
         let Ok(m) = self.message_mut(id) else { return ran };
         let Some(waiting) = m.rules_waiting.take() else { return ran };
@@ -3691,6 +3736,8 @@ impl Mailbox {
         // acted then may have read, nothing goes onto another account's server, by a copy or a
         // move.)
         let changed = waiting.marked.as_ref().is_some_and(|then| *then != crate::Marks::of(m));
+        // (Mail its server had before: filed, not copied, no alert, as it would have been then.)
+        let found = waiting.found;
         if m.folder != waiting.folder || (deleted && !waiting.binned) || !self.rules_reach(account) {
             return ran;
         }
@@ -3705,7 +3752,7 @@ impl Mailbox {
             if let Some(server) = rule.server.as_ref().filter(|s| !s.id.is_empty()) {
                 rule.enabled = server.synced_enabled;
             }
-            let how = self.rule_matching(&rule, account, clock.zone);
+            let how = crate::Matching { shown: text.as_deref(), ..self.rule_matching(&rule, account, clock.zone) };
             if !rule.matches_in(m, &how) {
                 cant_tell |= rule.undecided_in(m, &how);
                 continue;
@@ -3713,15 +3760,19 @@ impl Mailbox {
             // (One that acted as the message arrived but for a delete that waited on its own, which
             // an earlier build of #566 kept in the file, isn't run again.)
             if !rule.on_server() && !wait.delete_only {
-                alert |= rule.alert;
+                alert |= rule.alert && !found;
                 // (Into another account past a rule that can't tell; onto another account's server
                 // once the marks changed: this computer has none.)
                 let out = |a: &Action| {
                     let into = |f: &Id| self.folder(*f).filter(|f| f.account != account).and_then(|f| self.account(f.account));
                     matches!(a, Action::CopyTo(f) | Action::MoveTo(f) if into(f).is_some_and(|to| cant_tell || to.kind != AccountKind::Local))
                 };
-                let actions: std::borrow::Cow<[Action]> = if changed || cant_tell {
-                    rule.actions.iter().filter(|a| !out(a)).cloned().collect()
+                let actions: std::borrow::Cow<[Action]> = if changed || cant_tell || found {
+                    rule.actions
+                        .iter()
+                        .filter(|a| !(out(a) && (changed || cant_tell)) && !(found && matches!(a, Action::CopyTo(_))))
+                        .cloned()
+                        .collect()
                 } else {
                     std::borrow::Cow::Borrowed(&rule.actions)
                 };
@@ -3738,6 +3789,76 @@ impl Mailbox {
             && m.account == account
         {
             m.rule_alert |= alert;
+        }
+        ran
+    }
+
+    /// What the reading pane shows of message `id`'s body, for the rules that read it: worked out
+    /// within what is left of [`Mailbox::rule_work`], which it takes from (the first of a period
+    /// whatever it costs); with no `rule_work`, as it is. `None` while it can't be read now: it
+    /// may not fit ([`Mailbox::rules_may_read`]: the reading goes on with others, and it has its
+    /// turn in a later period), or its body is kept on disk and isn't brought in (which reads as
+    /// nothing, never as the words it has).
+    pub fn rules_text(&mut self, id: Id) -> Option<String> {
+        let m = self.message(id)?;
+        let Some(work) = self.rule_work else { return Some(m.shown_text().into_owned()) };
+        if m.body_is_kept() || !self.rules_may_read(id) {
+            return None;
+        }
+        let start = if work.fresh { u64::MAX } else { work.left };
+        let mut budget = crate::shown::ShownBudget::of(start);
+        let text = m.shown_within(&mut budget).map(|shown| shown.text.into_owned());
+        let spent = start.saturating_sub(budget.work);
+        self.rule_work = Some(crate::rule::RuleWork { left: work.left.saturating_sub(spent), fresh: work.fresh && spent == 0 });
+        text
+    }
+
+    /// Whether what message `id`'s body shows may be worked out for the rules now: the first body
+    /// of a period whatever it costs, else one whose most it can cost (its HTML read in every look
+    /// there can be, `mailcraft_html::MAX_MEDIA_ENVS`) fits in what is left. Its HTML may be kept
+    /// on disk: the bytes it has there count.
+    pub fn rules_may_read(&self, id: Id) -> bool {
+        let (Some(work), Some(m)) = (self.rule_work, self.message(id)) else { return true };
+        let html = m.body.html.as_ref().map(|h| h.len() as u64).or_else(|| m.kept.as_deref().and_then(|k| k.html).map(|r| r.len)).unwrap_or(0);
+        let most = html.min(mailcraft_html::MAX_INPUT_WITH_PICTURES as u64).saturating_mul(mailcraft_html::MAX_MEDIA_ENVS as u64);
+        work.fresh || most <= work.left
+    }
+
+    /// The messages here whole whose rules wait ([`Message::rules_waiting`]), the oldest first:
+    /// for [`Mailbox::run_rules_due`].
+    pub fn rules_due(&self) -> Vec<Id> {
+        let mut due: Vec<Id> = self.messages.values().filter(|m| m.rules_waiting.is_some() && !m.partly_here()).map(|m| m.id).collect();
+        due.sort_unstable();
+        due
+    }
+
+    /// The rules that wait for message `id`, here whole, have their say. Those of mail whose body
+    /// wasn't read in time as it came ([`crate::RulesWaiting::deferred`]), none of which has run,
+    /// run now as they would have then, all in order, where the message is still where it came
+    /// (one the owner filed meanwhile is theirs: the rules let it alone, as for mail waiting to be
+    /// fetched); what still can't be read waits on. Others are those that couldn't tell as it was
+    /// listed ([`Mailbox::run_waiting_rules`]); a list from a version that didn't mark it
+    /// `deferred` runs so too. Returns the names of the rules that acted.
+    pub fn run_rules_due(&mut self, id: Id, clock: &crate::RuleClock) -> Vec<String> {
+        let Some(waiting) = self.message(id).and_then(|m| m.rules_waiting.as_deref()) else { return Vec::new() };
+        if !waiting.deferred {
+            return self.run_waiting_rules(id, clock);
+        }
+        let (folder, found, binned) = (waiting.folder, waiting.found, waiting.binned);
+        let deleted = self.in_deleted_items(id);
+        let Ok(m) = self.message_mut(id) else { return Vec::new() };
+        let held = m.rules_waiting.take();
+        // (Its folder deleted meanwhile, which keeps the folder's id, is a filing of the owner's
+        // too. Its marks changed meanwhile are read as they are now: no rule read them before.)
+        if m.folder != folder || (deleted && !binned) {
+            return Vec::new();
+        }
+        let ran = self.rules_on(id, if found { Ruling::Found } else { Ruling::Arriving }, clock);
+        // (Read once more when there was no time: the list it had stays, as it was.)
+        if let Ok(m) = self.message_mut(id)
+            && m.rules_waiting.as_ref().is_some_and(|w| w.deferred)
+        {
+            m.rules_waiting = held;
         }
         ran
     }
@@ -5703,6 +5824,21 @@ impl Mailbox {
         self.pending = kept;
         (before - self.pending.len()) + mended
     }
+}
+
+/// Whether `a` and `b` have the same body to work out what the reading pane shows of
+/// ([`Message::shown_text`]), and the same hidden words beside it: the rules read their words
+/// alike without reading either.
+fn same_text(a: &Message, b: &Message) -> bool {
+    let kept = |m: &Message| m.kept.as_deref().map(|k| (k.html, k.text, k.hidden, k.failed));
+    let parts = |m: &Message| {
+        m.attachments
+            .iter()
+            .filter(|p| !p.content_id.is_empty())
+            .map(|p| (p.content_id.clone(), crate::shown::is_picture_part(p)))
+            .collect::<Vec<_>>()
+    };
+    a.body == b.body && a.hidden_text == b.hidden_text && a.not_downloaded == b.not_downloaded && kept(a) == kept(b) && parts(a) == parts(b)
 }
 
 /// How the rules run on a message ([`Mailbox::rules_on`]).

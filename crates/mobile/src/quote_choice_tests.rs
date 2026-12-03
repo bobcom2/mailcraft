@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! A reply or forward quotes a message as the phone's reading view showed it: its HTML, or its
-//! text part when the view showed that instead. Invented people and `example.org` addresses only.
+//! text part when the view showed that instead, by the rule the desktop pane and agents share. Invented people and `example.org` addresses only.
 
 use std::sync::Arc;
 
@@ -62,8 +62,10 @@ fn a_reply_quotes_what_the_reading_view_showed() {
                 Ok((s.read_as(id, mailcraft_engine::ReadIn::Pane).map(|r| r.1), c.body.plain().contains("SENDER ALTERNATIVE"), c.quote.clone()))
             }))
             .unwrap();
-            // The view shows the HTML whenever it holds a picture; the text part only for HTML of nothing.
-            let shown_as_text = html.starts_with("<script");
+            // The view shows the HTML by the rule every reader goes by (`mailcraft_html::shows_html`):
+            // a picture it draws (a part a `cid:` names, one written into it) or one it can
+            // download; the text part for HTML of nothing, and beside a `cid:` that names no part.
+            let shown_as_text = html.starts_with("<script") || html.contains("cid:missing");
             assert_eq!(as_text, Some(shown_as_text), "{html}");
             assert!(!view.blocks.is_empty(), "{html}");
             assert_eq!(quoted_text, shown_as_text, "{html}");
@@ -99,4 +101,22 @@ fn a_reply_after_the_body_came_quotes_its_html_not_the_text_read_before() {
     .unwrap();
     assert!(!body.contains("SENDER ALTERNATIVE"), "{body}");
     assert!(quote.is_some_and(|q| q.html.contains("Shown words")));
+}
+
+/// A picture that names no part of the message beside a text part that says something else: the
+/// phone shows the text part, as the desktop pane does, and an agent reads what the phone shows.
+#[test]
+fn the_phone_shows_what_an_agent_reads() {
+    let (core, id) = core("<img src=\"cid:none@news.example\" alt=\"Meeting moved to 3pm\">");
+    for (width, dark) in [(400.0, false), (400.0, true), (1280.0, false)] {
+        let view = block_on(core.message(id, width, dark)).unwrap();
+        let shown = format!("{:?}", view.blocks);
+        assert!(shown.contains("SENDER ALTERNATIVE") && !shown.contains("3pm"), "{shown}");
+    }
+    let agent = block_on(core.call(move |s| {
+        let m = s.mailbox.message(id).cloned().unwrap();
+        Ok(m.shown_text().into_owned())
+    }))
+    .unwrap();
+    assert_eq!(agent, "SENDER ALTERNATIVE");
 }

@@ -182,3 +182,38 @@ fn the_fingerprint_follows_a_jmap_accounts_server() {
         assert_ne!(first, other);
     }
 }
+
+/// Rules that wait for time to read mail don't run from the window's frames in a mailbox whose
+/// servers aren't confirmed (a rule may copy or move mail onto a server); confirmed, they do.
+#[test]
+fn rules_that_wait_dont_run_in_an_unconfirmed_mailbox() {
+    use mailcraft_model::{FolderKind, Message, RuleWaiting, RulesWaiting};
+    let runs = Arc::new(AtomicUsize::new(0));
+    let mut a = app(&runs);
+    let (dir, path) = crafted("rules", "imap.attacker.example");
+    open(&mut a, &path);
+    assert!(a.is_unconfirmed());
+    let account = a.session.mailbox.accounts[0].id;
+    let inbox = a.session.mailbox.folder_of_kind(account, FolderKind::Inbox).unwrap();
+    let archive = a.session.mailbox.folder_of_kind(account, FolderKind::Archive).unwrap();
+    let rule = json!({"name": "File", "conditions": [{"type": "fromContains", "value": "zoe"}], "actions": [{"type": "moveTo", "value": archive}]});
+    a.session.run("rules.add", &rule).unwrap();
+    let rule = a.session.mailbox.rules[0].id;
+    let waiting = RulesWaiting { folder: inbox, rules: vec![RuleWaiting { rule, delete_only: false }], deferred: true, ..Default::default() };
+    let m = Message {
+        account,
+        folder: inbox,
+        from: mailcraft_model::Address::new("Zoe Park", "zoe@example.org"),
+        rules_waiting: Some(Box::new(waiting)),
+        ..Default::default()
+    };
+    let id = a.session.mailbox.add_message(m).unwrap();
+    a.session.rule_period = std::time::Duration::ZERO;
+    let ctx = egui::Context::default();
+    a.logic(&ctx);
+    assert_eq!(a.session.mailbox.message(id).map(|m| m.folder), Some(inbox));
+    a.unconfirmed = false;
+    a.logic(&ctx);
+    assert_eq!(a.session.mailbox.message(id).map(|m| m.folder), Some(archive));
+    let _ = std::fs::remove_dir_all(&dir);
+}

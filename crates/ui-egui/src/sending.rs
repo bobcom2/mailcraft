@@ -51,6 +51,18 @@ fn not_saved(why: &str) -> String {
 impl MailApp {
     /// Mark `ids` of `account` as being sent, and write the mailbox, before they leave.
     fn saved_before_sending(&mut self, account: Id, ids: &[Id]) -> Saved {
+        // What this tab has isn't kept in the browser's storage: no mark can be either, so nothing
+        // goes (asked before anything is marked: a retry marks nothing new).
+        if self.autosave
+            && !ids.is_empty()
+            && let Some(why) = crate::opening::stored_state(self).and_then(crate::opening::unkept_text)
+        {
+            log::warn!("send/receive: the mailbox isn't kept in the browser's storage; nothing is sent");
+            return Saved::Failed(crate::i18n::fmt(
+                tl!("Nothing was sent: this tab's mailbox isn't kept in this browser, so the message couldn't be marked as sending first. {why}"),
+                &[("why", &why)],
+            ));
+        }
         // (A new run: what an earlier one's refused piece said is not this one's.)
         let Some(rev) = self.session.send_marking(account, ids) else { return Saved::Now };
         // (A mailbox that isn't kept between runs has nothing to come back to.)

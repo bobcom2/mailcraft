@@ -529,6 +529,26 @@ pub struct Services {
     /// Keep the mailbox where the host stores it (the browser's storage); called a moment after
     /// each change. Desktop saves to the mailbox file instead (see `saver`).
     pub persist: Option<Box<dyn Fn(&[u8]) -> Result<(), String>>>,
+    /// Web: write the mailbox over the one kept in the browser's storage (one that couldn't be
+    /// read, or one another tab keeps or saved), for `ui.replaceStoredMailbox`, the owner's own
+    /// choice; with the bytes downloaded first, only while they are still what is stored. Refused
+    /// while the window keeps the mailbox as usual. Absent where nothing is kept (`?sample`,
+    /// `?empty`).
+    pub replace_stored: Option<Box<dyn Fn(&[u8], Option<&[u8]>) -> Result<(), String>>>,
+    /// Web: what is kept in the browser's storage now, read afresh, for
+    /// `ui.downloadStoredMailbox` (`Ok(None)`: nothing).
+    pub stored_text: Option<Box<dyn Fn() -> Result<Option<Vec<u8>>, String>>>,
+    /// Web: whether anything is kept in the browser's storage now, without reading it (what
+    /// offers a download of it).
+    pub stored_present: Option<Box<dyn Fn() -> bool>>,
+    /// Web: whether what changes is saved in the browser's storage, or why not (File › Info, the
+    /// status bar; nothing is written while it isn't).
+    pub stored_state: Option<Box<dyn Fn() -> opening::StoredState>>,
+    /// Web: the window put another mailbox in place of its own (File › New, File › Open, one
+    /// dropped), with the copy of what was stored the owner downloaded first, checked at the yes
+    /// (`None`: none): the browser's storage is never written with it unless that copy is what
+    /// this tab last kept there, or the owner replaces what is stored.
+    pub stored_swapped: Option<Box<dyn Fn(Option<&[u8]>)>>,
     /// Desktop: write the mailbox file on a background thread, so the window never waits for the
     /// disk. Without one (tests, scripts) the mailbox is saved in place through `file.save`.
     pub saver: Option<Box<dyn mailcraft_engine::io::BackgroundSave>>,
@@ -1336,6 +1356,18 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
     ),
     ("ui.cancelSync", "Cancel Send/Receive", "Send / Receive", "{}"),
     (
+        "ui.replaceStoredMailbox",
+        "Replace the Stored Mailbox",
+        "File › Info",
+        "{} — the browser: writes the mailbox open now over the one kept in this browser's storage, only while that couldn't be read as a mailbox or isn't the one in this window, and no other tab keeps it; with something stored, only after `{\"download\": true}` (or `ui.downloadStoredMailbox`) took a copy that is still what is stored. Answers {\"replaced\": true} (`{\"downloaded\": true}` for the download). Not for a look around (`?sample`, `?empty`); never for an agent",
+    ),
+    (
+        "ui.downloadStoredMailbox",
+        "Download the Stored Mailbox",
+        "File › Info",
+        "{} — the browser: downloads what is kept in this browser's storage now, as it is, while this window doesn't keep it (it couldn't be read as a mailbox, isn't the one in this window, or another tab keeps it) and something is stored; the copy a later replace writes over. Answers {\"downloaded\": true}; never for an agent",
+    ),
+    (
         "ui.cancelOpen",
         "Cancel Opening the Mailbox",
         "Status bar",
@@ -2031,6 +2063,13 @@ pub struct MailApp {
     /// How many changes the server made in the JMAP run under way, as its pieces said so far.
     jmap_made: usize,
     last_autosave: f64,
+    /// What was last said of the browser's storage not taking the mailbox (`autosave`).
+    unkept_said: Option<opening::StoredState>,
+    /// The mailbox kept in the browser as it was downloaded last: a replace writes only over that.
+    stored_copy: Option<Vec<u8>>,
+    /// The File › New or File › Open under way passed the copy's check
+    /// ([`opening::copy_still_stored`]).
+    swap_copied: Option<Vec<u8>>,
     /// When the messages being written were last saved by themselves, by the session's clock
     /// (seconds; `None`: none has had changes since one was opened).
     draft_saved_at: Option<i64>,
@@ -2290,6 +2329,9 @@ impl MailApp {
             jmap_send_asks: Default::default(),
             jmap_made: 0,
             last_autosave: 0.0,
+            unkept_said: None,
+            stored_copy: None,
+            swap_copied: None,
             draft_saved_at: None,
             saved_rev,
             save_progress: None,
@@ -2490,6 +2532,8 @@ impl MailApp {
             // still the ones it took, and a time picked to put them at. A hint only, as above.
             None if id == "ui.calendarPaste" => calendar_view::paste_ready(self),
             None if id == "ui.openDataFolder" => self.services.data_folder.is_some() && !self.data_removed,
+            None if id == "ui.replaceStoredMailbox" => opening::replace_refused(self).is_none(),
+            None if id == "ui.downloadStoredMailbox" => opening::download_refused(self).is_none(),
             None if id == attachment_open::OPEN_DRAFT => {
                 self.session.compose.as_ref().is_some_and(|c| !c.attachments.is_empty())
                     && (self.services.open_file.is_some() || self.services.download.is_some())
@@ -2642,6 +2686,11 @@ impl MailApp {
             self.dialog = Some(dialogs::Dialog::Confirm { command: id.to_string(), params, ask: Box::new(ask) });
             return Ok(json!({"pending": "confirm"}));
         }
+        // In the browser, File › New and File › Open's first step: a copy of the mailbox kept
+        // there, which the next save writes over (`opening::replaces_kept`).
+        if params.get("downloadStored").and_then(Value::as_bool) == Some(true) && opening::replaces_kept(self, id, &params) {
+            return opening::copy_before_replacing(self, id, params).inspect_err(|e| self.status(e.clone()));
+        }
         // What can't be taken back is asked about first, once.
         // (An answer to an invitation in the mail has a question of its own.)
         if params.get("confirmed").and_then(Value::as_bool) != Some(true)
@@ -2658,6 +2707,14 @@ impl MailApp {
             }
             self.set_dialog(Some(dialogs::Dialog::Confirm { command: id.to_string(), params, ask: Box::new(ask) }));
             return Ok(json!({"pending": "confirm"}));
+        }
+        // The copy File › New or File › Open downloaded must still be what the browser keeps.
+        match opening::copy_still_stored(self, id, &params) {
+            Ok(copied) => self.swap_copied = copied,
+            Err(e) => {
+                self.status(e.clone());
+                return Err(e);
+            }
         }
         // Check Names pressed by the owner looks names up in the address list too ([`check_names`]).
         // (Not for keys a script put in through the control channel: nothing is looked up for it.)
@@ -2677,6 +2734,9 @@ impl MailApp {
                 Some(r) => r,
                 None => self.execute(id, params),
             },
+            // Replace the Stored Mailbox's first step pressed by the owner: its second question
+            // comes once the copy is downloaded (`execute` never asks).
+            "ui.replaceStoredMailbox" if params.get("download").and_then(Value::as_bool) == Some(true) => opening::download_then_ask(self, params),
             // Another mailbox file is read in the background, and opens once it is.
             "file.open" if opening::reads_ahead(self, &params) => opening::read_ahead(self, &params),
             // The Calendar's Paste pressed by the owner: the window's own Paste, asking whatever a
@@ -2853,6 +2913,12 @@ impl MailApp {
         if r.is_ok() {
             signature_files::after_command(self, id, &params, signature_change);
         }
+        if matches!(id, "file.open" | "file.new") {
+            let copied = self.swap_copied.take();
+            if r.is_ok() {
+                opening::after_swap(self, copied);
+            }
+        }
         self.drop_secrets_if_replaced();
         self.last_error = r.as_ref().err().cloned();
         let r = r.map_err(|e| e.to_string());
@@ -3006,6 +3072,8 @@ impl MailApp {
         Some(match id {
             "ui.removeAllData" => self.remove_all_data(),
             "ui.openDataFolder" => self.open_data_folder(),
+            "ui.replaceStoredMailbox" => opening::replace_stored(self, p),
+            "ui.downloadStoredMailbox" => opening::download_stored(self),
             "ui.confirmServers" => self.confirm_servers(),
             "ui.dismissSettingsNotice" => settings_notice::dismiss(self),
             "ui.dismissSoftwareNotice" => software::dismiss(self),
@@ -4542,6 +4610,7 @@ impl MailApp {
                 let kept = self.inbox_check.under_way().then(|| (self.session.sync_progress.clone(), self.session.sync_status.clone()));
                 match mailcraft_engine::cmd::graph_mail::apply_graph_mail(&mut self.session, piece) {
                     Ok(said) => {
+                        crate::alerts::downloaded(self, &said);
                         let errors =
                             said["errors"].as_array().map(|all| all.iter().filter_map(Value::as_str).map(str::to_string).collect::<Vec<_>>());
                         self.graph_problems.extend(errors.unwrap_or_default());
@@ -4709,6 +4778,7 @@ impl MailApp {
             match result.mail.take() {
                 Some(mail) => match mailcraft_engine::cmd::graph_mail::apply_graph_mail(&mut self.session, mail) {
                     Ok(taken) => {
+                        crate::alerts::downloaded(self, &taken);
                         let said = taken["errors"].as_array().map(|all| all.iter().filter_map(Value::as_str).map(str::to_string).collect::<Vec<_>>());
                         errors.extend(said.unwrap_or_default());
                     }
@@ -5214,6 +5284,8 @@ impl MailApp {
                 // until the window is clicked, and a first download lit it all day. System
                 // notifications (R7.1) are how new mail is announced; reminders still ask.
                 Ok(answer) => {
+                    // Mail whose rules waited for time to read it, acted on now (`alerts`).
+                    crate::alerts::downloaded(self, &answer);
                     // What the engine added after taking it in (a snooze given up): the run's
                     // own problems did not include it, and the owner is to be told.
                     let said: Vec<String> =
@@ -5418,6 +5490,18 @@ impl MailApp {
                 }
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => self.trust_anchors_arriving = None,
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
+        // Rules waiting for time to read mail have their say a period's worth at a time, with or
+        // without Send/Receive; the window comes back for the rest. Not in a mailbox whose
+        // servers aren't confirmed: its rules don't run ([`unconfirmed`]).
+        if !self.unconfirmed {
+            let alerted = self.session.rules_tick();
+            if !alerted.is_empty() {
+                crate::alerts::downloaded(self, &serde_json::json!({ "alerts": alerted }));
+            }
+            if self.session.rules_still_waiting {
+                ctx.request_repaint_after(self.session.rule_period);
             }
         }
         // One row's Digital signature a frame (#30); one left over asks for the next frame.
@@ -5655,7 +5739,8 @@ impl MailApp {
     /// Tell the host whether there are unsaved changes ([`Services::on_dirty`]).
     fn report_dirty(&self) {
         if let Some(f) = &self.services.on_dirty {
-            f(self.session.dirty && self.session.rev() != self.saved_rev);
+            // (A message being written keeps its changes to itself until it is saved to Drafts.)
+            f((self.session.dirty && self.session.rev() != self.saved_rev) || self.session.all_composing().any(|c| c.dirty));
         }
     }
 
@@ -5765,6 +5850,18 @@ impl MailApp {
         if let (Some(saver), Some(path)) = (&self.services.saver, &self.session.path) {
             saver.follow(path);
         }
+        // The browser's storage won't take it (what is there couldn't be read, or another tab
+        // saved there): nothing is written, and that is said once, until the owner chooses.
+        if let Some(state) = opening::stored_state(self).filter(|state| *state != opening::StoredState::Kept) {
+            if self.unkept_said != Some(state) {
+                self.unkept_said = Some(state);
+                if let Some(why) = opening::unkept_text(state) {
+                    self.status(why);
+                }
+            }
+            return;
+        }
+        self.unkept_said = None;
         let now = now_ms();
         if now - self.last_autosave < 3000.0 {
             ctx.request_repaint_after(std::time::Duration::from_millis(1000));
@@ -6058,6 +6155,7 @@ impl MailApp {
             // The question about checking for new versions, at the first starts: above the status bar.
             updates::question(self, ui);
             settings_notice::bar(self, ui);
+            opening::stored_bar(self, ui);
             software::bar(self, ui);
             unconfirmed::bar(self, ui);
             // Undo Send's wait is running: "Sending in 5 s · Undo".

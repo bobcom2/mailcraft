@@ -30,4 +30,5 @@ The option is unavailable in the browser build, which cannot retain access to ar
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-11-28 | major | #1878: first version: signature files, their limits, fallback and local-only paths; long paths show their end; no Edit signature as text link under a file signature |
 | 2026-11-28 | major | First version: signature files, their limits, fallback and local-only paths (#1878) |

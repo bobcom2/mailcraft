@@ -247,7 +247,10 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context, anchor: Rect) {
     // A click anywhere else, or Escape, puts it away
     let panel = area.response.rect;
     let elsewhere = ctx.input(|i| i.pointer.any_pressed() && i.pointer.interact_pos().is_some_and(|p| !panel.contains(p) && !anchor.contains(p)));
-    if elsewhere || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+    // (Escape through the key gate: the main window's, as for Advanced Search, or the panel's own
+    // once it was clicked in)
+    let escape = crate::keys::take_escape_any(ctx, crate::keys::main_layer()) || crate::keys::take_escape_any(ctx, area.response.layer_id);
+    if elsewhere || escape {
         close();
     }
     if let Some(address) = switch_to {

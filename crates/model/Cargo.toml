@@ -19,6 +19,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 mailcraft-charset = { workspace = true }
+# Which body the reading pane shows, for everything that reads a message's text (`shown`).
+mailcraft-html = { workspace = true }
 
 [dev-dependencies]
 mailcraft-i18n = { workspace = true, features = ["test-support"] }

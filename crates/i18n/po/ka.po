@@ -550,6 +550,18 @@ msgid "A copy can't go into this Outbox: the next Send/Receive would send it"
 msgstr "ასლი ამ გასაგზავნებში ვერ მოთავსდება: შემდეგი გაგზავნა/მიღება მას გაგზავნიდა"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. Replace it once you have the copy; if it changes before then (mail arriving in this window, or another tab saving, counts), nothing is replaced and a fresh copy is asked for."
+msgstr "ჩამოიტვირთება მისი ასლი. ჩაანაცვლეთ, როცა ასლი გექნებათ; თუ მანამდე შეიცვლება (ამ ფანჯარაში შემოსული ფოსტა ან სხვა ჩანართის შენახვაც ითვლება), არაფერი ჩანაცვლდება და ახალი ასლი მოითხოვება."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. The other mailbox opens in this window; the stored one stays as it is until you choose Replace the Stored Mailbox."
+msgstr "ჩამოიტვირთება მისი ასლი. სხვა საფოსტო ყუთი ამ ფანჯარაში გაიხსნება; შენახული ისე რჩება, სანამ „შენახული საფოსტო ყუთის ჩანაცვლებას“ არ აირჩევთ."
+
+#. interface
 #: crates/ui-egui/src/graph_switch.rs
 #, fuzzy
 msgid "A copy of the mailbox is being saved for a switch already: wait for it to finish."
@@ -794,6 +806,12 @@ msgstr "წესს სჭირდება, რომ რამე გაა�
 #, fuzzy
 msgid "A rule this editor doesn't show; it is kept as it is."
 msgstr "წესი, რომელსაც ეს რედაქტორი ვერ აჩვენებს; ის უცვლელად ინახება."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A sample or an empty mailbox opened by the page's address never replaces the one kept in this browser."
+msgstr "გვერდის მისამართით გახსნილი ნიმუში ან ცარიელი საფოსტო ყუთი არასოდეს ცვლის ამ ბრაუზერში შენახულს."
 
 #. interface
 #: crates/ui-egui/src/data_removal.rs
@@ -1820,6 +1838,12 @@ msgstr "Android-მა MailCraft დახურა, სანამ Microsoft-�
 #, fuzzy
 msgid "Animations"
 msgstr "ანიმაციები"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Another MailCraft tab keeps the mailbox stored in this browser, or that isn't known yet: the other mailbox isn't saved here. Once this tab may, only Replace the Stored Mailbox writes it over the stored one, for good."
+msgstr "ამ ბრაუზერში შენახულ საფოსტო ყუთს MailCraft-ის სხვა ჩანართი მართავს, ან ეს ჯერ უცნობია: სხვა საფოსტო ყუთი აქ არ ინახება. როცა ეს ჩანართი შეძლებს, შენახულს სამუდამოდ მხოლოდ „შენახული საფოსტო ყუთის ჩანაცვლება“ გადააწერს."
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -4003,6 +4027,11 @@ msgstr "დასრულდა {date}"
 msgid "Completed."
 msgstr "დასრულებულია."
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Confidential"
+msgstr ""
+
 #. command label, interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
@@ -4462,7 +4491,7 @@ msgid "Couldn't save the draft '{subject}' on the server: the server says {why}.
 msgstr "მონახაზი „{subject}“ სერვერზე ვერ შეინახა: სერვერის პასუხი: {why}."
 
 #. interface
-#: crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "Couldn't save the mailbox: {error}"
 msgstr "საფოსტო ყუთი ვერ შეინახა: {error}"
@@ -5287,6 +5316,12 @@ msgstr "ჩამოტვირთვა"
 msgid "Download Exchange Messages in Full"
 msgstr "Exchange წერილების სრულად ჩამოტვირთვა"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download It"
+msgstr "ჩამოტვირთვა"
+
 #. command label
 #: crates/engine/src/cmd/jmap_mail.rs
 #, fuzzy
@@ -5330,6 +5365,12 @@ msgid "Download Pictures in Mail from Contacts"
 msgstr "კონტაქტებისგან მიღებულ წერილებში სურათების ჩამოტვირთვა"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download a Copy First"
+msgstr "ჯერ ასლის ჩამოტვირთვა"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "Download from contacts"
@@ -5340,6 +5381,12 @@ msgstr "კონტაქტებისგან ჩამოტვირთ�
 #, fuzzy
 msgid "Download in all mail"
 msgstr "ჩამოტვირთვა მთელ ფოსტაში"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download it first to keep a copy of it as it is."
+msgstr "ჯერ ჩამოტვირთეთ, რომ მისი ასლი ისე შეინახოთ, როგორც არის."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5376,6 +5423,12 @@ msgstr "ფოსტაში სურათების ავტომატ�
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "ჩემს კონტაქტებში მყოფი ადამიანების წერილებში სურათების ჩამოტვირთვა"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Download the Stored Mailbox"
+msgstr "შენახული საფოსტო ყუთის ჩამოტვირთვა"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -7535,6 +7588,18 @@ msgstr "როგორ მეორდება, ამას მისი ო�
 msgid "How many messages each folder holds and the space they take"
 msgstr "რამდენ წერილს შეიცავს თითოეული საქაღალდე და რამდენ ადგილს იკავებს"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Open It"
+msgstr "ასლი მაქვს: გახსნა"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Replace It"
+msgstr "ასლი მაქვს: ჩანაცვლება"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -8246,6 +8311,12 @@ msgid "It is kept by the server of {who}, and changes made here are not sent bac
 msgstr "მას ანგარიშის {who} სერვერი ინახავს და აქ შეტანილი ცვლილებები ჯერ უკან არ იგზავნება, ამიტომ აქ მისი გაერთიანება შეუძლებელია."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "It is left as it is: nothing is kept in this browser until you choose to replace it. Download it to keep a copy, and keep your work as a file with Open & Export."
+msgstr "ის ისე რჩება, როგორც არის: ამ ბრაუზერში არაფერი ინახება, სანამ მის ჩანაცვლებას არ აირჩევთ. ჩამოტვირთეთ, რომ ასლი შეინახოთ, და თქვენი სამუშაო შეინახეთ ფაილად ბრძანებით „გახსნა და ექსპორტი“."
+
+#. interface
 #: crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "It is no longer on your calendar, so the answer can't be changed from here."
@@ -8612,6 +8683,12 @@ msgstr "ეს წესი შეინახეთ ანგარიშის
 #, fuzzy
 msgid "Keep this version"
 msgstr "ამ ვერსიის შენარჩუნება"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Keep this window's mailbox in this browser in its place, from now on"
+msgstr "ამიერიდან ამ ბრაუზერში მის ნაცვლად ამ ფანჯრის საფოსტო ყუთის შენახვა"
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
@@ -9774,6 +9851,11 @@ msgstr "წაუკითხავად მონიშვნა"
 #, fuzzy
 msgid "Mark as verified"
 msgstr "დადასტურებულად მონიშვნა"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Mark the message as confidential"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeActions.kt
@@ -11736,6 +11818,36 @@ msgid "Not kept anywhere yet: use Open & Export › Save Mailbox As."
 msgstr "ჯერ არსად ინახება: გამოიყენეთ „გახსნა და ექსპორტი › საფოსტო ყუთის შენახვა როგორც“."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser yet: checking whether another MailCraft tab keeps the mailbox stored here. Nothing is saved until that is known; if it takes long, keep your work as a file with Open & Export."
+msgstr "ამ ბრაუზერში ჯერ არ შეინახა: მოწმდება, მართავს თუ არა აქ შენახულ საფოსტო ყუთს MailCraft-ის სხვა ჩანართი. სანამ ეს არ გაირკვევა, არაფერი ინახება; თუ დიდხანს გაგრძელდა, შეინახეთ თქვენი სამუშაო ფაილად ბრძანებით „გახსნა და ექსპორტი“."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: another MailCraft tab keeps the mailbox stored here. Close that tab: this one then keeps it (or says if it changed meanwhile). Until then, keep your work as a file with Open & Export."
+msgstr "ამ ბრაუზერში არ ინახება: აქ შენახულ საფოსტო ყუთს MailCraft-ის სხვა ჩანართი მართავს. დახურეთ ის ჩანართი: მაშინ ეს ჩანართი აიღებს მას (ან გეტყვით, თუ ამასობაში შეიცვალა). მანამდე შეინახეთ თქვენი სამუშაო ფაილად ბრძანებით „გახსნა და ექსპორტი“."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here couldn't be read, and is left as it is until you choose Replace the Stored Mailbox (File › Info). Keep your work as a file with Open & Export."
+msgstr "ამ ბრაუზერში არ შეინახა: აქ შენახული საფოსტო ყუთის წაკითხვა ვერ მოხერხდა და ის ისე რჩება, როგორც არის, სანამ „შენახული საფოსტო ყუთის ჩანაცვლება (ფაილი › ინფორმაცია)ს“ არ აირჩევთ. თქვენი სამუშაო შეინახეთ ფაილად ბრძანებით „გახსნა და ექსპორტი“."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here isn't the one in this window (another MailCraft tab saved it, or another mailbox was opened here). Reload this page to see the stored one, keep this one as a file with Open & Export, or choose Replace the Stored Mailbox (File › Info)."
+msgstr "ამ ბრაუზერში არ ინახება: აქ შენახული საფოსტო ყუთი ამ ფანჯრისა არ არის (MailCraft-ის სხვა ჩანართმა შეინახა, ან აქ სხვა საფოსტო ყუთი გაიხსნა). შენახულის სანახავად ხელახლა ჩატვირთეთ გვერდი, ეს შეინახეთ ფაილად ბრძანებით „გახსნა და ექსპორტი“, ან აირჩიეთ „შენახული საფოსტო ყუთის ჩანაცვლება“ (ფაილი › ინფორმაცია)."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the page couldn't read its storage, so nothing is written there. Reload the page to try again, and keep your work as a file with Open & Export."
+msgstr "ამ ბრაუზერში არ შეინახა: გვერდმა ვერ წაიკითხა თავისი საცავი, ამიტომ იქ არაფერი იწერება. გადატვირთეთ გვერდი ხელახლა საცდელად და შეინახეთ თქვენი სამუშაო ფაილად ბრძანებით „გახსნა და ექსპორტი“."
+
+#. interface
 #: crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Not looked up in the address list: {names}"
@@ -11861,6 +11973,30 @@ msgstr "ცარიელია: აქ გახსნილს ჩაან�
 msgid "Nothing is added to your mail until it has all been read."
 msgstr "სანამ ყველაფერი არ წაიკითხება, თქვენს ფოსტას არაფერი ემატება."
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is kept in this browser's storage here"
+msgstr "აქ ამ ბრაუზერის საცავში არაფერი ინახება"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while another MailCraft tab keeps the mailbox stored here. Close that tab first."
+msgstr "არაფერი ჩანაცვლდება, სანამ აქ შენახულ საფოსტო ყუთს MailCraft-ის სხვა ჩანართი მართავს. ჯერ ის ჩანართი დახურეთ."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while the page checks whether another MailCraft tab keeps the mailbox stored here. Try again in a moment."
+msgstr "არაფერი ჩანაცვლდება, სანამ გვერდი ამოწმებს, მართავს თუ არა აქ შენახულ საფოსტო ყუთს MailCraft-ის სხვა ჩანართი. სცადეთ ცოტა ხანში."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced: this browser didn't let the page read its storage. Reload the page to try again."
+msgstr "არაფერი ჩანაცვლდა: ამ ბრაუზერმა გვერდს არ მისცა თავისი საცავის წაკითხვის უფლება. გადატვირთეთ გვერდი ხელახლა საცდელად."
+
 #. what a command says
 #: crates/engine/src/cmd/calendar/share.rs
 #, fuzzy
@@ -11958,6 +12094,18 @@ msgid "Nothing was done: what you were asked about has changed since. Ask again.
 msgstr "არაფერი გაკეთებულა: ის, რაზეც გკითხეთ, მას შემდეგ შეიცვალა. სცადეთ თავიდან."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: another mailbox opened in this window since you were asked. Ask again."
+msgstr "არაფერი ჩანაცვლებულა: კითხვის შემდეგ ამ ფანჯარაში სხვა საფოსტო ყუთი გაიხსნა. სცადეთ ხელახლა."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: download the mailbox kept in this browser first, so that a copy of it is kept."
+msgstr "არაფერი ჩანაცვლდა: ჯერ ჩამოტვირთეთ ამ ბრაუზერში შენახული საფოსტო ყუთი, რომ მისი ასლი დარჩეს."
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Nothing was sent to Microsoft, and your password isn't kept."
@@ -11968,6 +12116,12 @@ msgstr "Microsoft-ს არაფერი გაეგზავნა და �
 #, fuzzy
 msgid "Nothing was sent: the mailbox couldn't be saved first ({error})"
 msgstr "არაფერი გაიგზავნა: საფოსტო ყუთის წინასწარ შენახვა ვერ მოხერხდა ({error})"
+
+#. interface
+#: crates/ui-egui/src/sending.rs
+#, fuzzy
+msgid "Nothing was sent: this tab's mailbox isn't kept in this browser, so the message couldn't be marked as sending first. {why}"
+msgstr "არაფერი გაიგზავნა: ამ ჩანართის საფოსტო ყუთი ამ ბრაუზერში არ ინახება, ამიტომ წერილის წინასწარ გაგზავნადად მონიშვნა ვერ მოხერხდა. {why}"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt
@@ -14195,6 +14349,11 @@ msgstr "დაყოვნების მოხსნა"
 msgid "Remove this account and the mail kept for it here"
 msgstr "ამ ანგარიშისა და მისთვის აქ შენახული ფოსტის წაშლა"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Remove this account from your webmail. Its mail stays with its own provider."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt
 #, fuzzy
@@ -14325,6 +14484,12 @@ msgstr "ჩანაცვლება"
 msgid "Replace All"
 msgstr "ყველას ჩანაცვლება"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace It"
+msgstr "ჩანაცვლება"
+
 #. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
@@ -14336,6 +14501,12 @@ msgstr "თემის ტექსტის ჩანაცვლება"
 #, fuzzy
 msgid "Replace Text at Position"
 msgstr "ტექსტის ჩანაცვლება მითითებულ პოზიციაზე"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace the Stored Mailbox"
+msgstr "შენახული საფოსტო ყუთის ჩანაცვლება"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -15998,10 +16169,22 @@ msgid "Shapes"
 msgstr "ფიგურები"
 
 #. android, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Share"
 msgstr "გაზიარება"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"Share\n"
+"Folder"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Share Folder"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -16496,6 +16679,11 @@ msgstr "ხელახლა შესვლა"
 #, fuzzy
 msgid "Sign In Again for Automatic Replies"
 msgstr "ხელახლა შესვლა ავტომატური პასუხებისთვის"
+
+#. name
+#: crates/ui-egui/src/account_panel.rs
+msgid "Sign In with a Different Account"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt crates/ui-egui/src/account_setup.rs
@@ -17018,6 +17206,12 @@ msgstr "ამ კალენდრის სხვების გვერდ
 #, fuzzy
 msgid "Start"
 msgstr "დაწყება"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Start Over and Replace It"
+msgstr "თავიდან დაწყება და ჩანაცვლება"
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -18718,6 +18912,36 @@ msgid "The mailbox could not be read."
 msgstr "საფოსტო ყუთის წაკითხვა ვერ მოხერხდა."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser changed since it was downloaded, so nothing was replaced. Download it again first."
+msgstr "ამ ბრაუზერში შენახული საფოსტო ყუთი ჩამოტვირთვის შემდეგ შეიცვალა, ამიტომ არაფერი ჩანაცვლდა. ჯერ ხელახლა ჩამოტვირთეთ."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser couldn't be opened"
+msgstr "ამ ბრაუზერში შენახული საფოსტო ყუთის გახსნა ვერ მოხერხდა"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is now this one."
+msgstr "ამ ბრაუზერში შენახული საფოსტო ყუთი ახლა ეს არის."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the one in this window, for good."
+msgstr "ამ ბრაუზერში შენახული საფოსტო ყუთი სამუდამოდ ჩანაცვლდება ამ ფანჯრის საფოსტო ყუთით."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the other one as soon as it is saved, for good."
+msgstr "ამ ბრაუზერში შენახული საფოსტო ყუთი სამუდამოდ ჩანაცვლდება მეორით, როგორც კი ის შეინახება."
+
+#. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
 msgid "The meeting these proposals are for isn't on your calendar."
@@ -19804,10 +20028,22 @@ msgid "There is no picture on the clipboard."
 msgstr "გაცვლის ბუფერში სურათი არ არის."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is no stored mailbox to download"
+msgstr "ჩამოსატვირთი შენახული საფოსტო ყუთი არ არის"
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "There is no such account"
 msgstr "ასეთი ანგარიში არ არსებობს"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is nothing to replace: this window's changes are kept in this browser as they come."
+msgstr "ჩასანაცვლებელი არაფერია: ამ ფანჯრის ცვლილებები ამ ბრაუზერში მიმდინარედ ინახება."
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -20024,6 +20260,12 @@ msgstr "ამ დანართის წინასწარ ნახვა
 #, fuzzy
 msgid "This attachment is too large to preview."
 msgstr "ეს დანართი წინასწარ სანახავად ზედმეტად დიდია."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "This browser didn't let the page read its storage."
+msgstr "ამ ბრაუზერმა გვერდს თავისი საცავის წაკითხვის უფლება არ მისცა."
 
 #. what a command says
 #: crates/engine/src/sync_driver/free_busy.rs
@@ -21896,6 +22138,12 @@ msgid "What MailCraft sends, and to whom"
 msgstr "რას აგზავნის MailCraft და ვის"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What couldn't be read is lost."
+msgstr "რისი წაკითხვაც ვერ მოხერხდა, დაიკარგება."
+
+#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "What happened"
@@ -21920,10 +22168,22 @@ msgid "What is bundled in this app, and under which licence"
 msgstr "რა შედის ამ აპლიკაციაში და რომელი ლიცენზიით"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "What is kept in this browser now, as it is"
+msgstr "რაც ახლა ამ ბრაუზერში ინახება, ისე, როგორც არის"
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "What is on the system's clipboard isn't this appointment"
 msgstr "სისტემის ბუფერში რაც არის, ეს ჩანაწერი არ არის"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What is stored in this browser now, which isn't the mailbox in this window, is lost."
+msgstr "ის, რაც ახლა ამ ბრაუზერშია შენახული და ამ ფანჯრის საფოსტო ყუთი არ არის, დაიკარგება."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -24875,6 +25135,11 @@ msgstr "ამ ანგარიშის „შემოსულები“ 
 #, fuzzy
 msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "OpenPGP გასაღები იმაზე დიდია, რაც საჯარო გასაღებისთვის ინახება"
+
+#. what a command says
+#: crates/engine/src/cmd/ews_mail.rs
+msgid "the account has no address list"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
@@ -27974,13 +28239,13 @@ msgid_plural "{n} older messages taken back to its headers"
 msgstr[0] "სათაურებამდე შემცირებული ძველი წერილი: {n}"
 msgstr[1] "სათაურებამდე შემცირებული ძველი წერილი: {n}"
 
-#. interface
-#: crates/ui-egui/src/mail_view.rs
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt crates/ui-egui/src/mail_view.rs
 #, fuzzy
-msgid "{n} older message wasn't searched: its text isn't loaded yet"
-msgid_plural "{n} older messages weren't searched: their text isn't loaded yet"
-msgstr[0] "ძველი წერილები ({n}) არ მოიძებნა: მათი ტექსტი ჯერ არ ჩატვირთულა"
-msgstr[1] "ძველი წერილები ({n}) არ მოიძებნა: მათი ტექსტი ჯერ არ ჩატვირთულა"
+msgid "{n} older message wasn't searched: there wasn't time to read it"
+msgid_plural "{n} older messages weren't searched: there wasn't time to read them"
+msgstr[0] "ძველი წერილები ({n}) არ მოიძებნა: დრო არ იყო საკმარისი"
+msgstr[1] "ძველი წერილები ({n}) არ მოიძებნა: დრო არ იყო საკმარისი"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TasksScreen.kt

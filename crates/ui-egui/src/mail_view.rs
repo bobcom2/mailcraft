@@ -571,16 +571,17 @@ fn list(app: &mut MailApp, ui: &mut Ui) {
         paint_clipped(ui.painter(), pos2(r.min.x + 10.0, r.min.y + 4.0), r.width() - 20.0, text, regular(11.5), t.text_dim);
         app.hit.add("stillIndexing", 0, r);
     }
-    // A search that reads the text of messages goes as far into older mail as its time allows,
-    // and says how far that was.
+    // A search that reads the text of messages goes as far into older mail as its time (and the
+    // reading it may do) allows, and says how far that was: one it didn't get to is never taken
+    // for one that doesn't match.
     if app.session.unsearched > 0 && !app.session.view.search.trim().is_empty() {
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 22.0), Sense::hover());
         ui.painter().rect_filled(r, 0.0, t.panel);
         let n = app.session.unsearched;
         let text = tln!(
             n,
-            "{n} older message wasn't searched: its text isn't loaded yet",
-            "{n} older messages weren't searched: their text isn't loaded yet"
+            "{n} older message wasn't searched: there wasn't time to read it",
+            "{n} older messages weren't searched: there wasn't time to read them"
         );
         paint_clipped(ui.painter(), pos2(r.min.x + 10.0, r.min.y + 4.0), r.width() - 20.0, &text, regular(11.5), t.text_dim);
     }
@@ -849,7 +850,15 @@ fn account_stripe(s: &mailcraft_engine::Session, m: &Message) -> Option<mailcraf
 struct Previews {
     /// Per message: what its line was made from, and the line.
     lines: std::collections::HashMap<Id, (PreviewOf, Arc<str>)>,
+    /// The pass of the window the lines below were read in, and how many bodies were read from
+    /// disk for lines in it ([`MAX_PREVIEW_READS`]).
+    pass: u64,
+    reads: usize,
 }
+
+/// Most lines a pass of the window makes from a body read from disk: the rest wait a pass or two,
+/// blank, so that a list scrolled into old mail doesn't stop to read a screenful of bodies at once.
+const MAX_PREVIEW_READS: usize = 4;
 
 /// What a preview was made from: the message, held weakly, and how much was asked for. A
 /// message is never written on in place while it is held so (`Arc::make_mut` moves it), and its
@@ -860,9 +869,12 @@ type PreviewOf = (std::sync::Weak<Message>, usize);
 /// Most previews kept: a few screens of rows.
 const MAX_PREVIEWS: usize = 512;
 
-/// The first words of `m` for its row: [`mailcraft_engine::list::preview`], remembered.
-fn preview(ui: &Ui, m: &Arc<Message>, max_chars: usize) -> Arc<str> {
-    ui.data_mut(|data| {
+/// The first words of `m` for its row, as `make` makes them ([`mailcraft_engine::list::row_preview`],
+/// which reads a body kept on disk), remembered.
+fn preview(ui: &Ui, m: &Arc<Message>, max_chars: usize, make: impl FnOnce(&Message, usize) -> String) -> Arc<str> {
+    let pass = ui.ctx().cumulative_pass_nr();
+    let mut later = false;
+    let line = ui.data_mut(|data| {
         let kept = data.get_temp_mut_or_default::<Previews>(egui::Id::unique("message_list_previews"));
         // Kept through changes to the mailbox: a line is made again when its message isn't the
         // one it was made from (a change to the mailbox every minute, as mail is
@@ -873,12 +885,26 @@ fn preview(ui: &Ui, m: &Arc<Message>, max_chars: usize) -> Arc<str> {
         match kept.lines.get(&m.id) {
             Some(((made_of, chars), line)) if std::ptr::eq(made_of.as_ptr(), Arc::as_ptr(m)) && *chars == max_chars => line.clone(),
             _ => {
-                let line: Arc<str> = mailcraft_engine::list::preview(m, max_chars).into();
+                if m.body_is_kept() {
+                    if kept.pass != pass {
+                        (kept.pass, kept.reads) = (pass, 0);
+                    }
+                    if kept.reads >= MAX_PREVIEW_READS {
+                        later = true;
+                        return Arc::from("");
+                    }
+                    kept.reads += 1;
+                }
+                let line: Arc<str> = make(m, max_chars).into();
                 kept.lines.insert(m.id, ((Arc::downgrade(m), max_chars), line.clone()));
                 line
             }
         }
-    })
+    });
+    if later {
+        ui.ctx().request_repaint();
+    }
+    line
 }
 
 /// Where a message's follow-up flag stands, as its row in the list shows it.
@@ -999,7 +1025,7 @@ fn message_row_content(app: &mut MailApp, ui: &mut Ui, row: &Row, rect: Rect, lo
     // With tighter spacing a row's lines move up by half of what it gave up (`view.density`), and
     // in a dense look by half of what that takes too.
     let lines = if one { 0 } else { app.session.prefs.preview_lines.min(3) };
-    let said = (lines > 0).then(|| preview(ui, &m, usize::from(lines) * 200));
+    let said = (lines > 0).then(|| preview(ui, &m, usize::from(lines) * 200, |m, n| mailcraft_engine::list::row_preview(&app.session, m, n)));
     // A message with nothing to preview (one not downloaded yet) has its two lines in the middle
     // of its row, not at the top with the preview's room left blank under them: that blank looked
     // like the gap between messages and put the next sender with this subject (#1657).
@@ -1557,6 +1583,11 @@ mod tests {
     /// Wednesday 2026-10-14 16:00 UTC.
     const NOW: i64 = 1_791_993_600;
 
+    /// A row's line of a message whose body is in memory.
+    fn list_preview(m: &Message, n: usize) -> String {
+        mailcraft_engine::list::preview(m, n)
+    }
+
     type Window = egui_kittest::Harness<'static, MailApp>;
 
     fn app() -> MailApp {
@@ -1970,6 +2001,27 @@ mod tests {
         assert_eq!(kept(&harness, id).as_deref(), Some("Plain words now."));
     }
 
+    /// Lines of bodies kept on disk are made a few a pass, the others blank until a later pass.
+    #[test]
+    fn few_lines_a_pass_read_a_body_from_disk() {
+        let kept = |id: u64| {
+            let r = mailcraft_model::ContentRef { sha256: [id as u8; 32], len: 64 };
+            let kept = Box::new(mailcraft_model::KeptBody { text: Some(r), ..Default::default() });
+            Arc::new(Message { id, kept: Some(kept), ..Default::default() })
+        };
+        let messages: Vec<Arc<Message>> = (1..=10).map(kept).collect();
+        let made = std::cell::Cell::new(0);
+        egui::__run_test_ui(|ui| {
+            for m in &messages {
+                let _ = preview(ui, m, 40, |_, _| {
+                    made.set(made.get() + 1);
+                    "Words".into()
+                });
+            }
+        });
+        assert_eq!(made.get(), MAX_PREVIEW_READS);
+    }
+
     /// Lines are remembered for the rows in view, not for a mailbox's worth of scrolling.
     #[test]
     fn remembered_previews_are_few() {
@@ -1978,22 +2030,22 @@ mod tests {
             .collect();
         egui::__run_test_ui(|ui| {
             for m in &messages {
-                assert_eq!(&*preview(ui, m, 40), format!("Message number {} says hello", m.id).as_str());
+                assert_eq!(&*preview(ui, m, 40, list_preview), format!("Message number {} says hello", m.id).as_str());
             }
             let kept = ui.data(|data| data.get_temp::<Previews>(egui::Id::unique("message_list_previews"))).unwrap();
             assert!(kept.lines.len() <= MAX_PREVIEWS + 1, "{}", kept.lines.len());
             // Asked again, the same line; asked for less, a shorter one; after a change, a new one.
             let first = messages.last().unwrap();
-            assert!(Arc::ptr_eq(&preview(ui, first, 40), &preview(ui, first, 40)));
-            assert_eq!(preview(ui, first, 14).chars().count(), 15);
+            assert!(Arc::ptr_eq(&preview(ui, first, 40, list_preview), &preview(ui, first, 40, list_preview)));
+            assert_eq!(preview(ui, first, 14, list_preview).chars().count(), 15);
             let changed = Arc::new(Message { body: Body { text: "Other words".into(), html: None }, ..(**first).clone() });
-            assert_eq!(&*preview(ui, &changed, 40), "Other words");
+            assert_eq!(&*preview(ui, &changed, 40, list_preview), "Other words");
             // Replaced while off screen, and the message the line was made from let go of: one
             // with a body of the same length, wherever it is put, has its own line.
             drop(changed);
             for words in ["Fresh words", "Third words"] {
                 let again = Arc::new(Message { body: Body { text: words.into(), html: None }, ..(**first).clone() });
-                assert_eq!(&*preview(ui, &again, 40), words);
+                assert_eq!(&*preview(ui, &again, 40, list_preview), words);
             }
         });
     }

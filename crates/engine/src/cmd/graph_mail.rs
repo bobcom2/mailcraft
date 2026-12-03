@@ -282,6 +282,11 @@ pub fn graph_fetch_request(s: &Session, account: Id, message: Option<Id>, most: 
 
 /// Take in messages fetched whole. Not an undo step.
 pub fn apply_graph_fetch(s: &mut Session, result: GraphFetchResult) -> CmdResult {
+    // (The rules read bodies within a budget: `with_rule_work`.)
+    super::with_rule_work(s, |s| take_fetch(s, result))
+}
+
+fn take_fetch(s: &mut Session, result: GraphFetchResult) -> CmdResult {
     let account = result.account;
     let a = s.mailbox.account(account).ok_or_else(|| failed!("no account with id {id}", id = account))?;
     if !result.email.is_empty() && !a.email.trim().eq_ignore_ascii_case(result.email.trim()) {
@@ -303,7 +308,7 @@ pub fn apply_graph_fetch(s: &mut Session, result: GraphFetchResult) -> CmdResult
     let mut alerts = Vec::new();
     for id in &taken {
         let before = alerted(s, *id);
-        s.mailbox.run_waiting_rules(*id, &clock);
+        s.mailbox.run_rules_due(*id, &clock);
         if !before && alerted(s, *id) {
             alerts.push(*id);
         }
@@ -379,7 +384,8 @@ pub(super) fn mark_own(mb: &mut Mailbox, account: Id, own: &[String]) {
 /// reached it yet. The undo history stays: undoing a change that reached the server is another
 /// change, which the next run sends (R3.5, [`crate::undo`]).
 pub fn apply_graph_mail(s: &mut Session, result: GraphMailResult) -> CmdResult {
-    let mut taken = apply_graph_news(s, result);
+    // (The rules read bodies within a budget: `with_rule_work`.)
+    let mut taken = super::with_rule_work(s, |s| apply_graph_news(s, result));
     let said = super::snooze::after(s);
     super::snooze::tell(&mut taken, said);
     taken

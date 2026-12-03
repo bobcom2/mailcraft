@@ -1,6 +1,6 @@
 # File formats and protocols
 
-> **Last reviewed:** 2026-10-20 · **Last updated:** 2026-11-22 · **Change:** minor · **Target:** Microsoft Outlook (Microsoft 365, classic desktop)
+> **Last reviewed:** 2026-10-20 · **Last updated:** 2026-11-23 · **Change:** patch · **Target:** Microsoft Outlook (Microsoft 365, classic desktop)
 
 What MailCraft reads, writes and speaks, and how far each goes. Everything is implemented from the
 public specifications; every reader is fed arbitrary bytes by property tests and must never panic.
@@ -55,6 +55,7 @@ IMAP and SMTP servers, a Graph stand-in and a JMAP stand-in, not yet against oth
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-11-23 | patch | #566: `readHeader` and `readHeaderCut`, the header lines kept as they came for a rule with words in the header, only for the mail of an account such a rule is for, and what an older build does with them; 0.15.0 and earlier refuse a mailbox holding such a rule |
 | 2026-11-22 | patch | #566: the builds that can't open such a mailbox are 0.14.0 and earlier, since 0.14.0 came out before the new rule parts |
 | 2026-11-18 | patch | #566: `stale`, a message whose server has another version of it, still to be fetched |
 | 2026-11-18 | patch | #1527: Save Mailbox As streams messages, preserves header compatibility and checks file and message sizes while preserving the destination on failure |

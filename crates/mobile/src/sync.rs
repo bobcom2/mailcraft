@@ -823,6 +823,8 @@ impl SyncHost {
 
     fn tick_locked(&self, inner: &mut Inner, session: &mut Session) {
         follow_time_zone(session, self.platform.as_ref());
+        // Rules waiting for time to read mail have their say a period's worth at a wake.
+        session.rules_tick();
         let platform_offline = matches!(self.host.platform().network(), NetworkState::Offline);
         let secrets = self.host.platform().secrets();
         let mut ctx = self.context(session, secrets.as_deref());

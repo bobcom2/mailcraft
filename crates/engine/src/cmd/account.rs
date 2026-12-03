@@ -1470,7 +1470,8 @@ pub const MAX_PIECES_TOGETHER: usize = 256;
 /// piece brings; a run that reads thousands of folders hands over a piece or more for each, so
 /// a host with several pieces waiting takes them in together ([`apply_sync_parts`], #991).
 pub fn apply_sync_part(s: &mut Session, run: &mut SyncTotals, result: SyncResult) -> CmdResult {
-    let mut taken = apply_sync_piece(s, run, result);
+    // (The rules read bodies within a budget: `with_rule_work`.)
+    let mut taken = super::with_rule_work(s, |s| apply_sync_piece(s, run, result));
     let said = super::snooze::after(s);
     // The run's own problems too, so that its summary and the end of the run know of them; the
     // host reads them from the answer's `said` and puts them with the run's problems.

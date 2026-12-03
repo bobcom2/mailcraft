@@ -549,6 +549,18 @@ msgid "A copy can't go into this Outbox: the next Send/Receive would send it"
 msgstr "אי אפשר להכניס עותק לתיבת הדואר היוצא: פעולת השליחה והקבלה הבאה תשלח אותו."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. Replace it once you have the copy; if it changes before then (mail arriving in this window, or another tab saving, counts), nothing is replaced and a fresh copy is asked for."
+msgstr "מורד עותק שלה. החליפו אותה כשהעותק בידיכם; אם היא משתנה לפני כן (גם דואר שמגיע לחלון הזה או שמירה של כרטיסייה אחרת נחשבים), דבר לא מוחלף ויתבקש עותק חדש."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. The other mailbox opens in this window; the stored one stays as it is until you choose Replace the Stored Mailbox."
+msgstr "מורד עותק שלה. תיבת הדואר האחרת נפתחת בחלון הזה; השמורה נשארת כפי שהיא עד שתבחרו החלפת תיבת הדואר השמורה."
+
+#. interface
 #: crates/ui-egui/src/graph_switch.rs
 #, fuzzy
 msgid "A copy of the mailbox is being saved for a switch already: wait for it to finish."
@@ -793,6 +805,12 @@ msgstr "כלל צריך לעשות משהו: פעולה, או התראת שול�
 #, fuzzy
 msgid "A rule this editor doesn't show; it is kept as it is."
 msgstr "כלל שעורך זה אינו מציג; הוא נשמר כפי שהוא."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A sample or an empty mailbox opened by the page's address never replaces the one kept in this browser."
+msgstr "תיבת דואר לדוגמה או ריקה שנפתחה דרך כתובת הדף לעולם אינה מחליפה את זו השמורה בדפדפן הזה."
 
 #. interface
 #: crates/ui-egui/src/data_removal.rs
@@ -1819,6 +1837,12 @@ msgstr "Android סגר את MailCraft בזמן שהדף של Microsoft היה פ
 #, fuzzy
 msgid "Animations"
 msgstr "הנפשות"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Another MailCraft tab keeps the mailbox stored in this browser, or that isn't known yet: the other mailbox isn't saved here. Once this tab may, only Replace the Stored Mailbox writes it over the stored one, for good."
+msgstr "כרטיסיית MailCraft אחרת מחזיקה את תיבת הדואר השמורה בדפדפן הזה, או שזה עדיין לא ידוע: תיבת הדואר האחרת לא נשמרת כאן. כשהכרטיסייה הזו תוכל, רק החלפת תיבת הדואר השמורה תכתוב אותה במקום השמורה, לצמיתות."
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -4002,6 +4026,11 @@ msgstr "הושלמה בתאריך {date}"
 msgid "Completed."
 msgstr "הושלם."
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Confidential"
+msgstr ""
+
 #. command label, interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
@@ -4461,7 +4490,7 @@ msgid "Couldn't save the draft '{subject}' on the server: the server says {why}.
 msgstr "לא ניתן לשמור בשרת את הטיוטה '{subject}': השרת השיב {why}."
 
 #. interface
-#: crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "Couldn't save the mailbox: {error}"
 msgstr "לא ניתן לשמור את תיבת הדואר: {error}"
@@ -5286,6 +5315,12 @@ msgstr "הורדה"
 msgid "Download Exchange Messages in Full"
 msgstr "הורדת הודעות Exchange במלואן"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download It"
+msgstr "הורדה"
+
 #. command label
 #: crates/engine/src/cmd/jmap_mail.rs
 #, fuzzy
@@ -5329,6 +5364,12 @@ msgid "Download Pictures in Mail from Contacts"
 msgstr "הורדת תמונות בדואר מאנשי קשר"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download a Copy First"
+msgstr "הורדת עותק קודם"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "Download from contacts"
@@ -5339,6 +5380,12 @@ msgstr "הורדה מאנשי קשר"
 #, fuzzy
 msgid "Download in all mail"
 msgstr "הורדה בכל הדואר"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download it first to keep a copy of it as it is."
+msgstr "הורידו אותה קודם כדי לשמור עותק שלה כפי שהיא."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5375,6 +5422,12 @@ msgstr "הורדת תמונות בדואר באופן אוטומטי"
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "הורדת תמונות בדואר מאנשים שבאנשי הקשר שלי"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Download the Stored Mailbox"
+msgstr "הורדת תיבת הדואר השמורה"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -7534,6 +7587,18 @@ msgstr "אופן החזרה נקבע על ידי המארגן."
 msgid "How many messages each folder holds and the space they take"
 msgstr "מספר ההודעות בכל תיקייה והשטח שהן תופסות"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Open It"
+msgstr "יש לי את העותק: פתיחה"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Replace It"
+msgstr "העותק אצלי: החלפה"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -8245,6 +8310,12 @@ msgid "It is kept by the server of {who}, and changes made here are not sent bac
 msgstr "הוא נשמר בשרת של {who}, ושינויים שמבוצעים כאן עדיין אינם נשלחים חזרה, ולכן אי אפשר למזג אותו כאן."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "It is left as it is: nothing is kept in this browser until you choose to replace it. Download it to keep a copy, and keep your work as a file with Open & Export."
+msgstr "היא נשארת כפי שהיא: דבר אינו נשמר בדפדפן הזה עד שתבחרו להחליף אותה. הורידו אותה כדי לשמור עותק, ושמרו את העבודה שלכם כקובץ דרך פתיחה וייצוא."
+
+#. interface
 #: crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "It is no longer on your calendar, so the answer can't be changed from here."
@@ -8611,6 +8682,12 @@ msgstr "שמירת כלל זה בשרת של {address}: הוא יפעל שם ב�
 #, fuzzy
 msgid "Keep this version"
 msgstr "שמירת גרסה זו"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Keep this window's mailbox in this browser in its place, from now on"
+msgstr "מעכשיו לשמור בדפדפן הזה את תיבת הדואר של החלון הזה במקומה"
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
@@ -9773,6 +9850,11 @@ msgstr "סימון כלא נקרא"
 #, fuzzy
 msgid "Mark as verified"
 msgstr "סימון כמאומת"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Mark the message as confidential"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeActions.kt
@@ -11735,6 +11817,36 @@ msgid "Not kept anywhere yet: use Open & Export › Save Mailbox As."
 msgstr "עדיין אינה שמורה בשום מקום: יש להשתמש בפתיחה וייצוא › שמירת תיבת דואר בשם."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser yet: checking whether another MailCraft tab keeps the mailbox stored here. Nothing is saved until that is known; if it takes long, keep your work as a file with Open & Export."
+msgstr "עדיין לא נשמר בדפדפן הזה: נבדק אם כרטיסיית MailCraft אחרת מחזיקה את תיבת הדואר השמורה כאן. דבר לא נשמר עד שזה ידוע; אם זה מתארך, שמרו את העבודה כקובץ דרך פתיחה וייצוא."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: another MailCraft tab keeps the mailbox stored here. Close that tab: this one then keeps it (or says if it changed meanwhile). Until then, keep your work as a file with Open & Export."
+msgstr "לא נשמר בדפדפן הזה: כרטיסיית MailCraft אחרת מחזיקה את תיבת הדואר השמורה כאן. סגרו את הכרטיסייה ההיא: הכרטיסייה הזו תחזיק בה אז (או תודיע אם השתנתה בינתיים). עד אז, שמרו את העבודה כקובץ דרך פתיחה וייצוא."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here couldn't be read, and is left as it is until you choose Replace the Stored Mailbox (File › Info). Keep your work as a file with Open & Export."
+msgstr "לא נשמר בדפדפן הזה: לא ניתן היה לקרוא את תיבת הדואר השמורה כאן, והיא נשארת כפי שהיא עד שתבחרו החלפת תיבת הדואר השמורה (קובץ › מידע). שמרו את העבודה שלכם כקובץ דרך פתיחה וייצוא."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here isn't the one in this window (another MailCraft tab saved it, or another mailbox was opened here). Reload this page to see the stored one, keep this one as a file with Open & Export, or choose Replace the Stored Mailbox (File › Info)."
+msgstr "לא נשמר בדפדפן הזה: תיבת הדואר השמורה כאן אינה זו שבחלון הזה (כרטיסיית MailCraft אחרת שמרה אותה, או שנפתחה כאן תיבת דואר אחרת). טענו מחדש את הדף כדי לראות את השמורה, שמרו את זו כקובץ דרך פתיחה וייצוא, או בחרו החלפת תיבת הדואר השמורה (קובץ › מידע)."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the page couldn't read its storage, so nothing is written there. Reload the page to try again, and keep your work as a file with Open & Export."
+msgstr "לא נשמר בדפדפן הזה: הדף לא הצליח לקרוא את האחסון שלו, ולכן דבר לא נכתב בו. טענו מחדש את הדף כדי לנסות שוב, ושמרו את העבודה כקובץ דרך פתיחה וייצוא."
+
+#. interface
 #: crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Not looked up in the address list: {names}"
@@ -11860,6 +11972,30 @@ msgstr "ללא תוכן: מחליף את מה שפתוח כאן"
 msgid "Nothing is added to your mail until it has all been read."
 msgstr "דבר לא יתווסף לדואר שלך עד שכולו ייקרא במלואו."
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is kept in this browser's storage here"
+msgstr "כאן דבר אינו נשמר באחסון של הדפדפן הזה"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while another MailCraft tab keeps the mailbox stored here. Close that tab first."
+msgstr "דבר לא יוחלף כל עוד כרטיסיית MailCraft אחרת מחזיקה את תיבת הדואר השמורה כאן. סגרו קודם את הכרטיסייה ההיא."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while the page checks whether another MailCraft tab keeps the mailbox stored here. Try again in a moment."
+msgstr "דבר לא יוחלף בזמן שהדף בודק אם כרטיסיית MailCraft אחרת מחזיקה את תיבת הדואר השמורה כאן. נסו שוב בעוד רגע."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced: this browser didn't let the page read its storage. Reload the page to try again."
+msgstr "דבר לא הוחלף: הדפדפן הזה לא איפשר לדף לקרוא את האחסון שלו. טענו מחדש את הדף כדי לנסות שוב."
+
 #. what a command says
 #: crates/engine/src/cmd/calendar/share.rs
 #, fuzzy
@@ -11957,6 +12093,18 @@ msgid "Nothing was done: what you were asked about has changed since. Ask again.
 msgstr "דבר לא נעשה: מה שנשאלת עליו השתנה מאז. יש לשאול שוב."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: another mailbox opened in this window since you were asked. Ask again."
+msgstr "דבר לא הוחלף: מאז השאלה נפתחה בחלון הזה תיבת דואר אחרת. נסו שוב."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: download the mailbox kept in this browser first, so that a copy of it is kept."
+msgstr "דבר לא הוחלף: הורידו קודם את תיבת הדואר השמורה בדפדפן הזה, כדי שיישמר ממנה עותק."
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Nothing was sent to Microsoft, and your password isn't kept."
@@ -11967,6 +12115,12 @@ msgstr "דבר לא נשלח אל Microsoft, והסיסמה שלך אינה נש
 #, fuzzy
 msgid "Nothing was sent: the mailbox couldn't be saved first ({error})"
 msgstr "דבר לא נשלח: לא ניתן היה לשמור תחילה את תיבת הדואר ({error})"
+
+#. interface
+#: crates/ui-egui/src/sending.rs
+#, fuzzy
+msgid "Nothing was sent: this tab's mailbox isn't kept in this browser, so the message couldn't be marked as sending first. {why}"
+msgstr "דבר לא נשלח: תיבת הדואר של הכרטיסייה הזו אינה נשמרת בדפדפן הזה, ולכן לא ניתן היה לסמן קודם את ההודעה כנשלחת. {why}"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt
@@ -14194,6 +14348,11 @@ msgstr "ביטול ההשהיה"
 msgid "Remove this account and the mail kept for it here"
 msgstr "הסרת חשבון זה והדואר שנשמר עבורו כאן"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Remove this account from your webmail. Its mail stays with its own provider."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt
 #, fuzzy
@@ -14324,6 +14483,12 @@ msgstr "החלפה"
 msgid "Replace All"
 msgstr "החלפת הכול"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace It"
+msgstr "החלפה"
+
 #. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
@@ -14335,6 +14500,12 @@ msgstr "החלפת טקסט הנושא"
 #, fuzzy
 msgid "Replace Text at Position"
 msgstr "החלפת טקסט במיקום"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace the Stored Mailbox"
+msgstr "החלפת תיבת הדואר השמורה"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -15997,10 +16168,22 @@ msgid "Shapes"
 msgstr "צורות"
 
 #. android, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Share"
 msgstr "שיתוף"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"Share\n"
+"Folder"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Share Folder"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -16495,6 +16678,11 @@ msgstr "התחברות מחדש"
 #, fuzzy
 msgid "Sign In Again for Automatic Replies"
 msgstr "התחברות מחדש עבור תשובות אוטומטיות"
+
+#. name
+#: crates/ui-egui/src/account_panel.rs
+msgid "Sign In with a Different Account"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt crates/ui-egui/src/account_setup.rs
@@ -17017,6 +17205,12 @@ msgstr "הצגת לוח שנה זה לצד האחרים"
 #, fuzzy
 msgid "Start"
 msgstr "התחלה"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Start Over and Replace It"
+msgstr "התחלה מחדש והחלפה"
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -18717,6 +18911,36 @@ msgid "The mailbox could not be read."
 msgstr "לא ניתן היה לקרוא את תיבת הדואר."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser changed since it was downloaded, so nothing was replaced. Download it again first."
+msgstr "תיבת הדואר השמורה בדפדפן הזה השתנתה מאז שהורדה, ולכן דבר לא הוחלף. הורידו אותה שוב קודם."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser couldn't be opened"
+msgstr "לא ניתן היה לפתוח את תיבת הדואר השמורה בדפדפן הזה"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is now this one."
+msgstr "תיבת הדואר השמורה בדפדפן הזה היא עכשיו זו."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the one in this window, for good."
+msgstr "תיבת הדואר השמורה בדפדפן הזה תוחלף לצמיתות בזו שבחלון הזה."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the other one as soon as it is saved, for good."
+msgstr "תיבת הדואר השמורה בדפדפן הזה תוחלף לצמיתות באחרת ברגע שזו תישמר."
+
+#. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
 msgid "The meeting these proposals are for isn't on your calendar."
@@ -19803,10 +20027,22 @@ msgid "There is no picture on the clipboard."
 msgstr "אין תמונה בלוח."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is no stored mailbox to download"
+msgstr "אין תיבת דואר שמורה להורדה"
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "There is no such account"
 msgstr "אין חשבון כזה"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is nothing to replace: this window's changes are kept in this browser as they come."
+msgstr "אין מה להחליף: השינויים בחלון הזה נשמרים בדפדפן הזה תוך כדי."
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -20023,6 +20259,12 @@ msgstr "לא ניתן להציג תצוגה מקדימה של הקובץ המצ�
 #, fuzzy
 msgid "This attachment is too large to preview."
 msgstr "הקובץ המצורף גדול מדי לתצוגה מקדימה."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "This browser didn't let the page read its storage."
+msgstr "הדפדפן הזה לא איפשר לדף לקרוא את האחסון שלו."
 
 #. what a command says
 #: crates/engine/src/sync_driver/free_busy.rs
@@ -21895,6 +22137,12 @@ msgid "What MailCraft sends, and to whom"
 msgstr "מה MailCraft שולח, ולמי"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What couldn't be read is lost."
+msgstr "מה שלא ניתן היה לקרוא יאבד."
+
+#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "What happened"
@@ -21919,10 +22167,22 @@ msgid "What is bundled in this app, and under which licence"
 msgstr "מה כלול באפליקציה זו, ותחת איזה רישיון"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "What is kept in this browser now, as it is"
+msgstr "מה שנשמר עכשיו בדפדפן הזה, כפי שהוא"
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "What is on the system's clipboard isn't this appointment"
 msgstr "מה שבלוח של המערכת אינו הפעילות הזו"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What is stored in this browser now, which isn't the mailbox in this window, is lost."
+msgstr "מה ששמור עכשיו בדפדפן הזה, שאינו תיבת הדואר שבחלון הזה, אובד."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -24874,6 +25134,11 @@ msgstr "תיבת הדואר הנכנס של חשבון זה עדיין לא נק
 #, fuzzy
 msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "מפתח ה־OpenPGP גדול מהמגבלה לשמירת מפתח ציבורי"
+
+#. what a command says
+#: crates/engine/src/cmd/ews_mail.rs
+msgid "the account has no address list"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
@@ -27973,13 +28238,13 @@ msgid_plural "{n} older messages taken back to its headers"
 msgstr[0] "{n} הודעה ישנה יותר הוחזרה לכותרות שלה בלבד"
 msgstr[1] "{n} הודעות ישנות יותר הוחזרו לכותרות שלהן בלבד"
 
-#. interface
-#: crates/ui-egui/src/mail_view.rs
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt crates/ui-egui/src/mail_view.rs
 #, fuzzy
-msgid "{n} older message wasn't searched: its text isn't loaded yet"
-msgid_plural "{n} older messages weren't searched: their text isn't loaded yet"
-msgstr[0] "לא נערך חיפוש ב־{n} הודעה ישנה יותר: הטקסט שלה טרם נטען"
-msgstr[1] "לא נערך חיפוש ב־{n} הודעות ישנות יותר: הטקסט שלהן טרם נטען"
+msgid "{n} older message wasn't searched: there wasn't time to read it"
+msgid_plural "{n} older messages weren't searched: there wasn't time to read them"
+msgstr[0] "לא נערך חיפוש ב־{n} הודעה ישנה יותר: לא היה זמן לקרוא אותה"
+msgstr[1] "לא נערך חיפוש ב־{n} הודעות ישנות יותר: לא היה זמן לקרוא אותן"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TasksScreen.kt
@@ -28550,6 +28815,12 @@ msgstr "−בינארי"
 #, fuzzy
 msgid "−Lines"
 msgstr "−שורות"
+
+#, fuzzy
+#~ msgid "{n} older message wasn't searched: its text isn't loaded yet"
+#~ msgid_plural "{n} older messages weren't searched: their text isn't loaded yet"
+#~ msgstr[0] "לא נערך חיפוש ב־{n} הודעה ישנה יותר: הטקסט שלה טרם נטען"
+#~ msgstr[1] "לא נערך חיפוש ב־{n} הודעות ישנות יותר: הטקסט שלהן טרם נטען"
 
 #, fuzzy
 #~ msgid "Calendars and contacts on a server are not read or written yet in this version."

@@ -1,6 +1,6 @@
 # Translating MailCraft
 
-> **Last reviewed:** 2026-10-29 · **Last updated:** 2026-11-20 · **Change:** minor
+> **Last reviewed:** 2026-10-29 · **Last updated:** 2026-11-28 · **Change:** minor
 
 MailCraft's interface comes in English and, as preview languages, French, German, Spanish,
 Italian, Dutch, Romanian, Hungarian, Polish, Slovenian, Czech, Simplified Chinese, Georgian, Japanese, Hebrew, Brazilian Portuguese and European Portuguese. Preview translations may be marked for further review; the initial Simplified Chinese catalogue was reviewed by its contributor.
@@ -78,7 +78,12 @@ Agreement](../CLA.md).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-11-28 | minor | European Portuguese as a preview language (`pt_PT.po`, derived from the Brazilian catalogue and not yet reviewed by a native speaker); File › Options names it Português europeu (pré-visualização) |
+| 2026-11-23 | minor | Brazilian Portuguese as a preview language (`pt_BR.po`); File › Options names it Português do Brasil (pré-visualização) |
+| 2026-11-22 | minor | #1835: Japanese as a preview language (`ja.po`), on desktop only |
 | 2026-11-20 | minor | New texts in a pull request: a draft translation in every catalogue, marked `#, fuzzy`; empty ones don't block a review |
+| 2026-11-19 | minor | #1492: added the Hebrew preview catalogue (`he.po`), `iw` alias support, macOS `SFHebrew.ttf` fallback, and Android `he` locale support (desktop and Android; excluded on wasm until the browser build has a Hebrew font). |
+| 2026-11-16 | minor | Slovenian as a preview language (`sl.po`), with its four plural forms (singular, dual, the plural for 3 and 4, and the genitive plural) |
 | 2026-11-16 | minor | added the Czech preview catalogue (`cs.po`), with its three plural forms. |
 | 2026-11-15 | minor | #1357: added the Polish preview catalogue (`pl.po`), with its three plural forms. |
 | 2026-11-14 | minor | Added the Hungarian preview catalogue (`hu.po`). |

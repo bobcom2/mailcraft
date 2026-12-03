@@ -574,7 +574,8 @@ fn sniffed(bytes: &[u8]) -> Option<&'static str> {
 /// tells apart (when they can all be told: else the HTML, which is then quoted as nothing), beside
 /// a text part that says something. (Never the text part when the HTML shows
 /// something a pane might show: that at worst quotes less than was shown, never words that
-/// weren't.)
+/// weren't. Stricter than the pane's own choice, `mailcraft_html::shows_html`, on purpose: what
+/// is written from it goes to other people.)
 /// How message `m` was shown to the owner asking in `place`: its HTML (`None`: its text part),
 /// and the panes it was read in, as [`mailcraft_html::quotable_with_pictures`] takes them. As it
 /// was read there; else as every other place it was read in read it (the owner saw those); else

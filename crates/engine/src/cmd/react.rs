@@ -196,7 +196,7 @@ fn react(s: &mut Session, v: &Value) -> CmdResult {
     let again = s.mailbox.messages.values().any(|m| {
         m.account == original.account
             && m.in_reply_to == original.message_id
-            && canonical(&m.body.text) == Some(emoji)
+            && canonical(&m.shown_text()) == Some(emoji)
             && s.mailbox.folder(m.folder).is_some_and(|f| matches!(f.kind, FolderKind::Outbox | FolderKind::Sent))
     });
     if again {

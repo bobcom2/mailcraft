@@ -38,6 +38,11 @@ ignore = [
     # rPGP moves to rsa 0.10 / crypto-bigint 0.7.
     { id = "RUSTSEC-2023-0071", reason = "rsa Marvin attack: private-key timing; mailcraft-openpgp only verifies with public keys; remove or justify again before MailCraft signs or decrypts with a key it holds (#30 parts 5 and 6)" },
     { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 timing on secret integers; mailcraft-openpgp only verifies with public keys; remove or justify again before MailCraft signs or decrypts with a key it holds (#30 parts 5 and 6)" },
+    # 2026-11-29: curve25519-dalek 4.1.3 (through rPGP's ed25519-dalek) miscomputes only on its
+    # AVX-512 backend, which 4.x selects only when compiled with nightly; MailCraft's builds use
+    # stable and set no target-cpu, so that backend is never in them. The fix is 5.1; look again
+    # when rPGP moves to ed25519-dalek 3 / curve25519-dalek 5.
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek AVX-512 backend bug; 4.x uses that backend only on nightly, and MailCraft builds on stable; drop when rPGP moves to curve25519-dalek 5.1" },
 ]
 
 [licenses]

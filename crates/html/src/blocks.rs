@@ -108,6 +108,12 @@ pub fn parse_text(html: &str) -> Vec<Block> {
     build(html, false, &Env::default(), false).blocks
 }
 
+/// [`parse_in`] without decoding the pictures written into the message (a `data:` picture's
+/// block has no data), with the pane's own caps and counts: for when only what it shows is asked.
+pub(crate) fn counted(html: &str, env: &Env) -> Vec<Block> {
+    build_with(html, false, env, false, None, ComposeTables::Off, Record::Seen).blocks
+}
+
 /// What [`build`] made.
 pub(crate) struct Built {
     pub blocks: Vec<Block>,
@@ -119,7 +125,7 @@ pub(crate) struct Built {
 }
 
 pub(crate) fn build(html: &str, decode: bool, env: &Env, keep_hidden: bool) -> Built {
-    build_with(html, decode, env, keep_hidden, None, ComposeTables::Off, false)
+    build_with(html, decode, env, keep_hidden, None, ComposeTables::Off, Record::No)
 }
 
 /// What the reading pane shows of the tokens of `html` (cut to [`crate::MAX_INPUT_WITH_PICTURES`]),
@@ -140,6 +146,22 @@ pub(crate) struct Seen {
     /// the pictures written into a message that are decoded (always, for one on the web or
     /// attached), and the bytes it decoded of it, when it decoded.
     pub drawn: Vec<(usize, Drew)>,
+    /// For each token read: whether reading it put something into the blocks (a character that
+    /// isn't white space, a picture's description, a picture, a rule).
+    pub put: Vec<bool>,
+    /// The read stopped short of the end: at a cap of blocks, rows or cells, or past what is read.
+    pub stopped: bool,
+    /// For each token that put something linked into the blocks, in order: the token and each
+    /// link address it gave what it put.
+    pub links: Vec<(usize, Arc<str>)>,
+    /// For each token that put something into the blocks, in order: the token and the look of
+    /// each block part it put there (its span's format with its block's kind, list marker,
+    /// alignment, indent and line), as the keys [`span_key`] and [`block_key`] give.
+    pub looks: Vec<(usize, LookKey, LookKey)>,
+    /// A grid kept for the composer has a cell or a row in it that holds what isn't shown (its
+    /// cell hidden in place, text too small to read, a token not shown but blank text linked to
+    /// nothing), or a row of no cells no cell spans into.
+    pub unshown_cell: bool,
 }
 
 /// A picture the pane drew ([`Seen::drawn`]).
@@ -155,7 +177,7 @@ pub(crate) struct Drew {
 /// pictures written into it decoded when `decode` (else only counted, as the pane counts them).
 pub(crate) fn seen(html: &str, env: &Env, decode: bool) -> Seen {
     // lean: decoding, what the pane decodes (at most MAX_DATA_PICTURES_BYTES), in one look only.
-    build_with(html, decode, env, false, None, ComposeTables::Off, true).seen.unwrap_or_default()
+    build_with(html, decode, env, false, None, ComposeTables::Off, Record::Seen).seen.unwrap_or_default()
 }
 
 /// [`Seen`] of `html` as each of the panes `envs` shows it: what is shown in every one of them,
@@ -188,9 +210,15 @@ pub(crate) fn seen_everywhere(html: &str, envs: &[Env], decode: bool) -> Option<
         for (s, l) in shown.iter_mut().zip(&long.shown) {
             *s &= *l;
         }
+        let mut put = short.put;
+        for (s, l) in put.iter_mut().zip(&long.put) {
+            *s &= *l;
+        }
         let after = both(short.after, &long.after);
         let drawn = drawn_in_both(short.drawn, &long.drawn);
-        out = Seen { shown, cut, after, drawn };
+        let stopped = short.stopped || long.stopped;
+        // (Only the composer's table read compares them.)
+        out = Seen { shown, cut, after, drawn, put, stopped, links: Vec::new(), looks: Vec::new(), unshown_cell: false };
     }
     Some(out)
 }
@@ -228,13 +256,184 @@ pub(crate) fn both(a: Vec<(usize, String)>, b: &[(usize, String)]) -> Vec<(usize
 /// judged by `accept` (which gives the address to keep, or `None` for no link) instead of the
 /// reading rule ([`is_safe_url`]). Never for received mail.
 pub fn parse_text_own(html: &str, accept: fn(&str) -> Option<String>) -> Vec<Block> {
-    build_with(html, false, &Env::default(), false, Some(accept), ComposeTables::Off, false).blocks
+    build_with(html, false, &Env::default(), false, Some(accept), ComposeTables::Off, Record::No).blocks
 }
 
 /// Read spreadsheet geometry from the clipboard, or only from marked tables when reopening a draft.
+///
+/// The grid opens and closes rows its own way, so it could show, and send, what the reading pane
+/// leaves out (hidden, in a `<template>`, too small to read). So both are read, token by token
+/// alike, and the grid is given only when it shows nothing the pane's read doesn't
+/// ([`shows_no_more`]); else the pane's read ([`parse_text`], or [`parse_text_own`] for a draft).
 pub fn parse_text_with_tables(html: &str, own_link: Option<fn(&str) -> Option<String>>) -> Vec<Block> {
     let tables = if own_link.is_some() { ComposeTables::Marked } else { ComposeTables::All };
-    build_with(html, false, &Env::default(), false, own_link, tables, false).blocks
+    let read = |tables| build_with(html, false, &Env::default(), false, own_link, tables, Record::Looks);
+    let pane = read(ComposeTables::Off);
+    // (Without a table the two reads are one; longer than is read, the pane's is given.)
+    if !has_table(html) || html.len() > crate::MAX_INPUT {
+        return pane.blocks;
+    }
+    let grid = read(tables);
+    match (&grid.seen, &pane.seen) {
+        (Some(g), Some(p)) if shows_no_more(g, &grid.blocks, p, &pane.blocks) => grid.blocks,
+        _ => pane.blocks,
+    }
+}
+
+/// Whether `html` writes a `<table>` anywhere (the only element the grid reads its own way).
+fn has_table(html: &str) -> bool {
+    html.as_bytes().windows(6).any(|w| w.eq_ignore_ascii_case(b"<table"))
+}
+
+/// Whether a read (`grid`, `g`) shows nothing that another of the same HTML (`pane`, `p`)
+/// doesn't: no token puts anything into it, gives it a link address or a look (format, list
+/// marker, alignment, indent) that it doesn't put into the other; no written-out marker, and no
+/// table or cell colour, line colour or picture is there that isn't in the other. Fails closed:
+/// when either read stopped short or cut text, they read a different number of tokens, or the
+/// grid keeps a cell or row that holds what isn't shown ([`Seen::unshown_cell`]).
+fn shows_no_more(g: &Seen, grid: &[Block], p: &Seen, pane: &[Block]) -> bool {
+    if g.stopped || p.stopped || g.cut.is_some() || p.cut.is_some() || g.put.len() != p.put.len() || g.unshown_cell {
+        return false;
+    }
+    let pane_links: std::collections::BTreeSet<(usize, &str)> = p.links.iter().map(|(at, link)| (*at, &**link)).collect();
+    let pane_looks: std::collections::BTreeSet<&(usize, LookKey, LookKey)> = p.looks.iter().collect();
+    g.put.iter().zip(&p.put).all(|(g, p)| *p || !*g)
+        && both(g.after.clone(), &p.after).len() == g.after.len()
+        && g.links.iter().all(|(at, link)| pane_links.contains(&(*at, &**link)))
+        && g.looks.iter().all(|look| pane_looks.contains(look))
+        && marks(grid).is_subset(&marks(pane))
+}
+
+/// What the token being read (the next in `seen`) put into the blocks is linked to `link`
+/// ([`Seen::links`]).
+fn put_link(seen: &mut Seen, link: &Arc<str>) {
+    let at = seen.shown.len();
+    if seen.links.last().is_none_or(|last| last.0 != at || last.1 != *link) {
+        seen.links.push((at, Arc::clone(link)));
+    }
+}
+
+/// A look, written out ([`Seen::looks`]): compared whole, never as a hash of it.
+type LookKey = Rc<[u8]>;
+
+/// `text` into a key, its length first.
+fn key_text(key: &mut Vec<u8>, text: Option<&str>) {
+    match text {
+        Some(text) => {
+            key.push(1);
+            key.extend((text.len() as u64).to_le_bytes());
+            key.extend(text.as_bytes());
+        }
+        None => key.push(0),
+    }
+}
+
+fn key_colour(key: &mut Vec<u8>, colour: Option<Rgb>) {
+    match colour {
+        Some(Rgb(r, g, b)) => key.extend([1, r, g, b]),
+        None => key.push(0),
+    }
+}
+
+/// `span`'s format into a key: all that shows of it but its text and link.
+fn key_span(key: &mut Vec<u8>, span: &Span) {
+    let flags = [span.bold, span.italic, span.underline, span.strike, span.code, span.bare];
+    key.push(flags.iter().enumerate().fold(0u8, |out, (n, on)| out | (u8::from(*on) << n)));
+    key.extend(span.weight.map_or([0, 0, 0], |w| {
+        let [a, b] = w.to_le_bytes();
+        [1, a, b]
+    }));
+    key_colour(key, span.color);
+    key_colour(key, span.background);
+    key.extend(span.size.map_or([0, 0], |size| [1, size]));
+    key_text(key, span.font.as_deref());
+}
+
+/// The look of a span's format ([`Seen::looks`]).
+fn span_key(span: &Span) -> LookKey {
+    let mut key = Vec::new();
+    key_span(&mut key, span);
+    key.into()
+}
+
+/// The look of a block but its spans ([`Seen::looks`]): its kind, list marker, alignment,
+/// direction, quote, indent and line, and a picture's address and size.
+fn block_key(block: &Block) -> LookKey {
+    // (Which kind, its level or depth, its number, its label or address, its size.)
+    let (kind, level, number, text, width, height): (u8, u8, u32, Option<&str>, Option<u16>, Option<u16>) = match &block.kind {
+        BlockKind::Paragraph => (0, 0, 0, None, None, None),
+        BlockKind::Heading(level) => (1, *level, 0, None, None, None),
+        BlockKind::ListItem { marker: Marker::Bullet, depth } => (2, *depth, 0, None, None, None),
+        BlockKind::ListItem { marker: Marker::Number(n), depth } => (3, *depth, *n, None, None, None),
+        BlockKind::ListItem { marker: Marker::Label(label), depth } => (4, *depth, 0, Some(label), None, None),
+        BlockKind::ListItem { marker: Marker::None, depth } => (5, *depth, 0, None, None, None),
+        BlockKind::Preformatted => (6, 0, 0, None, None, None),
+        BlockKind::Rule => (7, 0, 0, None, None, None),
+        BlockKind::Image { src, width, height, .. } => (8, 0, 0, Some(src), *width, *height),
+        BlockKind::Table(_) => (9, 0, 0, None, None, None),
+    };
+    let mut key = vec![kind, level];
+    key.extend(number.to_le_bytes());
+    key_text(&mut key, text);
+    for size in [width, height] {
+        let [a, b] = size.unwrap_or(0).to_le_bytes();
+        key.extend([u8::from(size.is_some()), a, b]);
+    }
+    let align = match block.align {
+        Align::Left => 0,
+        Align::Center => 1,
+        Align::Right => 2,
+    };
+    let style = match block.line.style {
+        crate::LineStyle::Solid => 0,
+        crate::LineStyle::Dashed => 1,
+        crate::LineStyle::Dotted => 2,
+    };
+    key.extend([align, u8::from(block.rtl), block.quote, u8::from(block.in_item), block.inset[0], block.inset[1], block.line.width, style]);
+    key_colour(&mut key, block.line.color);
+    key.into()
+}
+
+/// What blocks show beside their text, for [`shows_no_more`].
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Mark<'a> {
+    Colour(u8, u8, u8),
+    Picture(&'a str),
+}
+
+/// Every [`Mark`] of the tables in `blocks`, at any depth (what a block itself shows is in
+/// [`Seen::looks`]).
+fn marks(blocks: &[Block]) -> std::collections::BTreeSet<Mark<'_>> {
+    let colour = |c: Rgb| Mark::Colour(c.0, c.1, c.2);
+    let mut out = std::collections::BTreeSet::new();
+    let mut todo = vec![blocks];
+    while let Some(blocks) = todo.pop() {
+        for block in blocks {
+            if let BlockKind::Table(table) = &block.kind {
+                out.extend(table.background.map(colour));
+                out.extend(table.lines.iter().filter_map(|line| line.color).map(colour));
+                out.extend(table.bg_picture.as_deref().map(|p| Mark::Picture(&p.src)));
+                for cell in table.rows.iter().flat_map(|row| &row.cells) {
+                    out.extend(cell.background.map(colour));
+                    out.extend(cell.lines.iter().filter_map(|line| line.color).map(colour));
+                    out.extend(cell.bg_picture.as_deref().map(|p| Mark::Picture(&p.src)));
+                    todo.push(&cell.blocks);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// What a read records of what it shows ([`Seen`]).
+enum Record {
+    No,
+    /// As [`seen`] does: the pictures written into the message counted, not decoded, unless the
+    /// read decodes, and the reading pane's font limit.
+    Seen,
+    /// For a read whose blocks are given as well: the read itself unchanged, and the looks of
+    /// what it puts ([`Seen::looks`]).
+    Looks,
 }
 
 #[derive(Clone, Copy)]
@@ -251,11 +450,12 @@ fn build_with(
     keep_hidden: bool,
     own_link: Option<fn(&str) -> Option<String>>,
     compose_tables: ComposeTables,
-    record: bool,
+    record: Record,
 ) -> Built {
     let mut builder = Builder::new(decode);
-    builder.seen = record.then(Seen::default);
-    builder.count_only = record && !decode;
+    builder.seen = (!matches!(record, Record::No)).then(Seen::default);
+    builder.count_only = matches!(record, Record::Seen) && !decode;
+    builder.looks = matches!(record, Record::Looks);
     builder.own_link = own_link;
     builder.compose_tables = compose_tables;
     builder.unseen = keep_hidden.then(String::new);
@@ -276,6 +476,7 @@ fn build_with(
             opened = opened.saturating_add(1);
         }
         if builder.count >= MAX_BLOCKS {
+            builder.stop();
             break;
         }
         if let Token::Open(tag) = &token
@@ -293,6 +494,7 @@ fn build_with(
                     seen.cut = Some(text.len());
                 }
             }
+            builder.stop();
             break;
         }
         builder.at = (tokens.pos(), opened);
@@ -310,8 +512,8 @@ fn build_with(
     }
     let dark_design = look.dark_design();
     let hidden = builder.unseen.take().unwrap_or_default();
-    let seen = builder.seen.take();
-    Built { blocks: builder.finish(), dark_design, hidden, seen }
+    let (blocks, seen) = builder.finish();
+    Built { blocks, dark_design, hidden, seen }
 }
 
 /// The text of a picture written into the element (an `<img>`'s, or the `background` of a table,
@@ -751,6 +953,8 @@ struct CellBuild {
     held: bool,
     /// It held text of a size more than nothing that was too small to keep ([`Style::tiny_some`]).
     faint: bool,
+    /// [`Builder::unshown`] when it was opened.
+    unshown_at: usize,
 }
 
 /// What an open element is.
@@ -916,6 +1120,18 @@ struct Builder {
     /// The pictures written into the message are counted as the pane counts them, not decoded
     /// (a `seen` that doesn't decode).
     count_only: bool,
+    /// How many times a token has put something into the blocks so far, for [`Seen::put`].
+    put: usize,
+    /// How many tokens read so far were not shown (but blank text linked to nothing), for
+    /// [`Seen::unshown_cell`].
+    unshown: usize,
+    /// [`Seen::looks`] are recorded.
+    looks: bool,
+    /// The spans of the block being read, as the tokens that put them and their format's key,
+    /// until the block is made ([`Seen::looks`]); and the token and span last noted there, with
+    /// that span's look.
+    pending: Vec<(usize, LookKey)>,
+    noted: Option<(usize, usize, LookKey)>,
     /// Where in `seen` the written-out marker being read starts; once read, there and the
     /// marker the pane makes of it, until its item's text shows it.
     marker_at: Option<usize>,
@@ -975,6 +1191,11 @@ impl Builder {
             seen: None,
             drew: None,
             count_only: false,
+            put: 0,
+            unshown: 0,
+            looks: false,
+            pending: Vec::new(),
+            noted: None,
             marker_at: None,
             marker_due: None,
             foreign: Vec::new(),
@@ -987,10 +1208,18 @@ impl Builder {
         let text = matches!(token, Token::Text(_));
         let shown = text && self.hidden == 0 && self.template == 0 && !self.style().tiny;
         let capture = self.capture;
+        let put = self.put;
+        // (Blank text, a no-break space, linked to nothing hides nothing: a spacer cell's.)
+        let blank = self.seen.is_some() && matches!(&token, Token::Text(raw) if unescape(raw).chars().all(is_blank)) && self.style().link.is_none();
         self.token_read(token);
         let Some(seen) = self.seen.as_mut() else { return };
         let at = seen.shown.len();
-        seen.shown.push(if text { shown } else { self.hidden == 0 && self.template == 0 });
+        let shown = if text { shown } else { self.hidden == 0 && self.template == 0 };
+        seen.shown.push(shown);
+        seen.put.push(self.put != put);
+        if !shown && !blank {
+            self.unshown = self.unshown.saturating_add(1);
+        }
         if let Some(drew) = self.drew.take() {
             seen.drawn.push((at, drew));
         }
@@ -1052,7 +1281,21 @@ impl Builder {
         }
     }
 
-    fn finish(mut self) -> Vec<Block> {
+    /// The spans read so far make no block: their looks are not noted.
+    fn forget_looks(&mut self) {
+        self.pending.clear();
+        self.noted = None;
+    }
+
+    /// The read stops short of the end ([`Seen::stopped`]).
+    fn stop(&mut self) {
+        if let Some(seen) = self.seen.as_mut() {
+            seen.stopped = true;
+        }
+    }
+
+    /// The blocks read, and what was recorded of them ([`Seen`]), once what is still open ends.
+    fn finish(mut self) -> (Vec<Block>, Option<Seen>) {
         self.flush();
         while let Some(node) = self.nodes.pop() {
             self.leave(node);
@@ -1062,7 +1305,7 @@ impl Builder {
         while let Some(frame) = self.frames.pop() {
             self.root.blocks.extend(frame.blocks);
         }
-        self.root.blocks
+        (self.root.blocks, self.seen)
     }
 
     fn frame(&mut self) -> &mut Frame {
@@ -1258,6 +1501,25 @@ impl Builder {
             _ => self.spans.push(style.span_within(c.to_string(), &mut self.copies)),
         }
         self.fresh = false;
+        if !is_blank(c) {
+            self.put = self.put.saturating_add(1);
+        }
+        // (A link on white space is a link too.)
+        if let (Some(seen), Some(link)) = (self.seen.as_mut(), self.spans.last().and_then(|span| span.link.as_ref())) {
+            put_link(seen, link);
+        }
+        if let (Some(seen), true) = (self.seen.as_ref(), self.looks) {
+            let (at, index) = (seen.shown.len(), self.spans.len());
+            let noted = self.noted.as_ref().filter(|noted| noted.1 == index);
+            if noted.is_none_or(|noted| noted.0 != at)
+                && let Some(span) = self.spans.last()
+            {
+                // (The same span read on into another token has the same look.)
+                let look = noted.map_or_else(|| span_key(span), |noted| Rc::clone(&noted.2));
+                self.pending.push((at, Rc::clone(&look)));
+                self.noted = Some((at, index, look));
+            }
+        }
     }
 
     /// Use an inline line height for a self-contained run such as a newsletter button.
@@ -1299,6 +1561,7 @@ impl Builder {
             last.text.truncate(kept);
             if last.text.is_empty() {
                 self.spans.pop();
+                self.noted = None;
                 self.fresh = true;
             }
         }
@@ -1318,6 +1581,7 @@ impl Builder {
                 break;
             }
             self.spans.pop();
+            self.noted = None;
             self.fresh = true;
         }
         breaks
@@ -1362,6 +1626,7 @@ impl Builder {
         let spans = std::mem::take(&mut self.spans);
         let kind = std::mem::replace(&mut self.kind, BlockKind::Paragraph);
         if spans.iter().all(|s| s.text.chars().all(is_blank)) {
+            self.forget_looks();
             // A paragraph that holds only a no-break space is how mail programs write an empty
             // line; but the spaces between two pictures in a line only part them.
             if !self.after_picture {
@@ -1402,6 +1667,7 @@ impl Builder {
     /// `forced`: they hold blocks that were counted already, and must not be lost at the cap.
     fn emit(&mut self, mut block: Block, forced: bool) {
         if self.count >= MAX_BLOCKS && !forced {
+            self.stop();
             return;
         }
         self.count = self.count.saturating_add(1);
@@ -1415,6 +1681,37 @@ impl Builder {
         let inset = self.inset_now();
         if let Some(block) = self.frame().blocks.last_mut() {
             block.inset = [block.inset[0].saturating_add(inset[0]), block.inset[1].saturating_add(inset[1])];
+        }
+        self.note_looks();
+    }
+
+    /// The looks of the block just made, for each token that put it ([`Seen::looks`]): the
+    /// spans read for it, or, for a block of its own (a picture, a rule), the token being read.
+    /// (A table's blocks were noted when they were made.)
+    fn note_looks(&mut self) {
+        let pending = std::mem::take(&mut self.pending);
+        self.noted = None;
+        let Some(at) = self.seen.as_ref().map(|seen| seen.shown.len()).filter(|_| self.looks) else { return };
+        let Some(block) = self.frames.last().unwrap_or(&self.root).blocks.last() else { return };
+        if matches!(block.kind, BlockKind::Table(_)) {
+            return;
+        }
+        let key = block_key(block);
+        let looks: Vec<(usize, LookKey, LookKey)> = if pending.is_empty() {
+            let mut spans = Vec::new();
+            for span in &block.spans {
+                key_span(&mut spans, span);
+            }
+            vec![(at, spans.into(), key)]
+        } else {
+            pending.into_iter().map(|(at, span)| (at, span, Rc::clone(&key))).collect()
+        };
+        if let Some(seen) = self.seen.as_mut() {
+            for look in looks {
+                if seen.looks.last() != Some(&look) {
+                    seen.looks.push(look);
+                }
+            }
         }
     }
 
@@ -1459,6 +1756,7 @@ impl Builder {
         self.settle();
         let block = Block { quote: self.quote_depth(), line, ..Block::new(BlockKind::Rule, Vec::new()) };
         self.emit(block, false);
+        self.put = self.put.saturating_add(1);
     }
 
     /// The picture behind an element (#601), when it may have one: what its style says, else its
@@ -1599,6 +1897,14 @@ impl Builder {
                 self.after_picture = self.frame().blocks.len() > count;
                 if self.after_picture {
                     self.drew = drew;
+                    self.put = self.put.saturating_add(1);
+                    let link = self.frame().blocks.last().and_then(|b| match &b.kind {
+                        BlockKind::Image { link, .. } => link.clone(),
+                        _ => None,
+                    });
+                    if let (Some(seen), Some(link)) = (self.seen.as_mut(), link) {
+                        put_link(seen, &link);
+                    }
                 }
             }
             // No picture to load: its description is all there is, where text can be read.
@@ -1993,6 +2299,14 @@ impl Builder {
             return;
         }
         let faint = cell.faint;
+        // (What of it isn't shown, in a grid kept for the composer, gives the pane's read instead.)
+        let grid = self.nodes.iter().rev().find_map(|n| match &n.kind {
+            Kind::Table(table) => Some(table.compose_grid),
+            _ => None,
+        }) == Some(true);
+        // (A cell hidden in its place, or one of text too small, holds a token not shown: its own
+        // tag or its text.)
+        let unshown = grid && self.unshown != cell.unshown_at;
         let (blocks, padding) = match cell.bar {
             Some(height) if blank(&blocks) => (Vec::new(), bar(cell.padding, height)),
             _ => (blocks, cell.padding),
@@ -2016,6 +2330,12 @@ impl Builder {
         for node in self.nodes.iter_mut().rev() {
             match &mut node.kind {
                 Kind::Row(row) => {
+                    if unshown
+                        && !row.gone
+                        && let Some(seen) = self.seen.as_mut()
+                    {
+                        seen.unshown_cell = true;
+                    }
                     let mut cell = cell;
                     // A cell of colour that holds nothing but text too small to keep, and is given
                     // no room, is a divider: a pixel, as a browser draws it. (Nothing at all in it,
@@ -2054,6 +2374,18 @@ impl Builder {
             _ => None,
         });
         if let Some(table) = table {
+            // (A grid row of no cells is one only under a cell that spans into it.)
+            if cells.is_empty() && table.compose_grid && self.seen.as_ref().is_some_and(|seen| !seen.unshown_cell) {
+                let at = table.rows.len();
+                let spanned = table
+                    .rows
+                    .iter()
+                    .enumerate()
+                    .any(|(i, row)| row.cells.iter().any(|c| c.rowspan == 0 || i.saturating_add(usize::from(c.rowspan)) > at));
+                if !spanned && let Some(seen) = self.seen.as_mut() {
+                    seen.unshown_cell = true;
+                }
+            }
             if !cells.is_empty() || table.compose_grid {
                 table.rows.push(Row { cells });
             }
@@ -2084,10 +2416,11 @@ impl Builder {
             |cell: &Cell| cell.blocks.is_empty() && cell.background.is_none() && cell.bg_picture.is_none() && !cell.border.any() && !cell.held;
         // Rows and columns that only make room make none here. (A row of cells hidden in their
         // places keeps its place, under a row span too; a table of nothing else shows nothing.)
+        // (A grid kept for the composer too: one that shows nothing is no grid to write in.)
+        if rows.iter().flat_map(|r| &r.cells).all(|c| empty(c) || c.held) {
+            return;
+        }
         if !table.compose_grid {
-            if rows.iter().flat_map(|r| &r.cells).all(|c| empty(c) || c.held) {
-                return;
-            }
             rows.retain(|r| !r.cells.iter().all(empty));
         }
         let nested = rows.iter().flat_map(|r| &r.cells).any(|c| c.blocks.iter().any(|b| matches!(b.kind, BlockKind::Table(_))));
@@ -2329,6 +2662,9 @@ impl Builder {
             return;
         };
         if self.table_at(table).is_none_or(|t| t.flat || t.full) {
+            if self.table_at(table).is_some_and(|t| t.full) {
+                self.stop();
+            }
             self.flush();
             return;
         }
@@ -2339,6 +2675,7 @@ impl Builder {
         if let Some(t) = self.table_at(table) {
             if t.rows.len() >= MAX_TABLE_ROWS {
                 t.full = true;
+                self.stop();
                 return;
             }
             t.last_row = t.rows.len() + 1 >= MAX_TABLE_ROWS;
@@ -2373,6 +2710,9 @@ impl Builder {
             return;
         };
         if self.table_at(table).is_none_or(|t| t.flat || t.full) {
+            if self.table_at(table).is_some_and(|t| t.full) {
+                self.stop();
+            }
             self.flush();
             return;
         }
@@ -2397,10 +2737,14 @@ impl Builder {
             }
         };
         if self.row_at(row).is_none_or(|r| r.full) {
+            if self.row_at(row).is_some_and(|r| r.full) {
+                self.stop();
+            }
             self.flush();
             return;
         }
         if self.cells >= MAX_CELLS {
+            self.stop();
             if let Some(t) = self.table_at(table) {
                 t.full = true;
             }
@@ -2450,6 +2794,7 @@ impl Builder {
             gone: css.display_none || tag.has("hidden"),
             held: self.hidden > 0 || css.hidden,
             faint: false,
+            unshown_at: self.unshown,
         };
         // A cell hidden in its place (`visibility: hidden` and the like, its own or round it) keeps
         // its room and shows nothing: no colour, picture, lines or bar.
@@ -2693,6 +3038,7 @@ impl Builder {
         if let Some(parent) = parent {
             // (White space in front of it is not a line of its own.)
             self.spans.clear();
+            self.forget_looks();
             self.flush();
             self.after_picture = false;
             let margins = css.margin_insets();
@@ -2859,6 +3205,7 @@ impl Builder {
         if self.boxed.is_some() && self.line_is_blank() {
             // (White space between boxes is not a paragraph of its own.)
             self.spans.clear();
+            self.forget_looks();
         }
         // (A link or a span is phrasing: it never ends the `<p>` it is in, and the button it
         // makes takes the paragraph's alignment, colour and size, as does the text after it.)
@@ -3712,5 +4059,7 @@ pub(crate) fn block_name(name: &str) -> Option<&'static str> {
     BLOCKS.iter().copied().find(|b| *b == name)
 }
 
+#[cfg(test)]
+mod grid_guard_tests;
 #[cfg(test)]
 pub(crate) mod tests;

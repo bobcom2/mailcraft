@@ -8,7 +8,7 @@ use std::sync::Arc;
 use mailcraft_model::{FlagStatus, FolderKind, Id, Queued, ThreadKey};
 use serde_json::{Value, json};
 
-use super::{bad, deliver, done, fail, message_json, message_summary, needs_message, select_after_removal, targets, targets_whole};
+use super::{bad, deliver, done, fail, message_json, needs_message, select_after_removal, targets, targets_whole};
 use crate::list::{Row, listed, position, position_of};
 use crate::{CmdResult, CommandSpec, Session, p};
 
@@ -706,14 +706,21 @@ fn list(s: &mut Session, v: &Value) -> CmdResult {
     out
 }
 
+/// How much HTML the snippets of one `mail.list` read (bytes, each look of a body counting
+/// once, and the bytes of bodies brought in): some tenths of a second.
+const SNIPPET_WORK: u64 = 4 << 20;
+
 /// The list of the folder and search in view.
 fn list_in_view(s: &mut Session, limit: usize) -> CmdResult {
     let rows = s.rows();
+    // The snippets of up to 10,000 rows within one budget: past it a row has none
+    // (`snippetUnread`).
+    let mut budget = mailcraft_model::shown::ShownBudget::of(SNIPPET_WORK);
     let items: Vec<Value> = rows
         .iter()
         .take(limit)
         .filter_map(|r| {
-            let mut m = message_summary(s, s.mailbox.message(r.id)?);
+            let mut m = super::message_summary_within(s, s.mailbox.message(r.id)?, &mut budget);
             if let Some(o) = m.as_object_mut() {
                 if r.conversation() {
                     o.insert("conversation".into(), json!(r.members));
@@ -739,7 +746,10 @@ fn list_in_view(s: &mut Session, limit: usize) -> CmdResult {
             Some(m)
         })
         .collect();
-    Ok(json!({"folder": s.view.folder, "total": listed(&rows), "rows": rows.len(), "messages": items}))
+    // How many messages the search couldn't say of in its time (`Session::unsearched`): not
+    // listed, and not to be taken for no match.
+    let unsearched = if s.search_query().is_empty() { 0 } else { s.unsearched };
+    Ok(json!({"folder": s.view.folder, "total": listed(&rows), "rows": rows.len(), "unsearched": unsearched, "messages": items}))
 }
 
 fn delete(s: &mut Session, v: &Value) -> CmdResult {

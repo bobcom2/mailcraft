@@ -21,7 +21,7 @@ use mailcraft_model::{Id, KeepOffline, Message, OfflineWindow, size_label};
 use serde_json::{Value, json};
 
 use super::{bad, fail, graph_down};
-use crate::{CmdResult, CommandSpec, Part, Session, p};
+use crate::{CmdResult, CommandSpec, Session, p};
 
 /// Most messages one `account.thinOffline` takes back.
 const MOST: usize = 100_000;
@@ -131,25 +131,17 @@ pub(crate) fn content_bytes(m: &Message) -> u64 {
     body.saturating_add(kept).saturating_add(files)
 }
 
-/// The preview message `id` keeps: the first words of its text (read from disk when only that
-/// is kept there).
+/// The preview message `id` keeps, which is its text from then on: the first words of what the
+/// reading pane shows of it in every look (`Message::shown_text`), its body read from disk first
+/// when some of it is kept there (never its text part's words when its HTML is what the pane
+/// shows). None when it can't be read.
 pub(crate) fn preview_of(s: &Session, id: Id) -> String {
     let Some(m) = s.mailbox.message(id) else { return String::new() };
-    if !m.body.text.trim().is_empty() || m.body.html.is_some() {
-        return crate::list::preview(m, PREVIEW);
+    let of = |m: &mailcraft_model::Message| mailcraft_html::text_preview(&m.shown_text(), PREVIEW);
+    if !m.body_is_kept() {
+        return of(m);
     }
-    let kept = m.kept.as_deref().filter(|k| !k.failed);
-    if kept.is_some_and(|k| k.text.is_some())
-        && let Ok(bytes) = s.content(id, Part::Text)
-    {
-        return mailcraft_html::text_preview(&String::from_utf8_lossy(&bytes), PREVIEW);
-    }
-    if kept.is_some_and(|k| k.html.is_some())
-        && let Ok(bytes) = s.content(id, Part::Html)
-    {
-        return mailcraft_html::preview(&String::from_utf8_lossy(&bytes), PREVIEW);
-    }
-    String::new()
+    s.loaded_message_where(id, |_| false).map(|loaded| of(&loaded)).unwrap_or_default()
 }
 
 /// Mail of `account` (every account for `None`) outside its window goes back to its headers and

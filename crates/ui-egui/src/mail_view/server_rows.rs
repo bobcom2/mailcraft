@@ -234,7 +234,8 @@ fn result_row(app: &mut MailApp, ui: &mut Ui, index: usize, rect: Rect, shade: b
     paint_clipped(p, pos2(left, line2), (subject_end - left).max(0.0), subject, font, color);
     if lines > 0 {
         let end = text_end.min(sx - 6.0);
-        let preview: String = m.body.text.split_whitespace().collect::<Vec<_>>().join(" ");
+        // What the reading pane would show of it (`Message::shown_text`), never a text part beside HTML.
+        let preview: String = m.shown_text().split_whitespace().collect::<Vec<_>>().join(" ");
         paint_clipped(p, pos2(left, preview_y), (end - left).max(0.0), &preview, regular(LIST_TEXT), t.text_dim);
     }
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{who}, {subject}")));

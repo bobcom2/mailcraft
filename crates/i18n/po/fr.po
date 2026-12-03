@@ -549,6 +549,18 @@ msgid "A copy can't go into this Outbox: the next Send/Receive would send it"
 msgstr "Une copie ne peut pas aller dans cette boîte d'envoi : le prochain Envoyer/Recevoir l'enverrait"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. Replace it once you have the copy; if it changes before then (mail arriving in this window, or another tab saving, counts), nothing is replaced and a fresh copy is asked for."
+msgstr "Une copie en est téléchargée. Remplacez-la une fois la copie en main ; si elle change d'ici là (du courrier arrivant dans cette fenêtre ou un autre onglet qui enregistre compte aussi), rien n'est remplacé et une nouvelle copie est demandée."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. The other mailbox opens in this window; the stored one stays as it is until you choose Replace the Stored Mailbox."
+msgstr "Une copie en est téléchargée. L'autre boîte aux lettres s'ouvre dans cette fenêtre ; celle conservée reste telle quelle jusqu'à ce que vous choisissiez Remplacer la boîte aux lettres conservée."
+
+#. interface
 #: crates/ui-egui/src/graph_switch.rs
 #, fuzzy
 msgid "A copy of the mailbox is being saved for a switch already: wait for it to finish."
@@ -792,6 +804,12 @@ msgstr "Une règle doit faire quelque chose : une action ou une alerte sur le 
 #, fuzzy
 msgid "A rule this editor doesn't show; it is kept as it is."
 msgstr "Une règle que cet éditeur n'affiche pas ; elle est conservée telle quelle."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A sample or an empty mailbox opened by the page's address never replaces the one kept in this browser."
+msgstr "Un exemple ou une boîte aux lettres vide ouverts par l'adresse de la page ne remplacent jamais celle conservée dans ce navigateur."
 
 #. interface
 #: crates/ui-egui/src/data_removal.rs
@@ -1816,6 +1834,12 @@ msgstr "Android a fermé MailCraft pendant que la page de Microsoft était ouver
 #, fuzzy
 msgid "Animations"
 msgstr "Animations"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Another MailCraft tab keeps the mailbox stored in this browser, or that isn't known yet: the other mailbox isn't saved here. Once this tab may, only Replace the Stored Mailbox writes it over the stored one, for good."
+msgstr "Un autre onglet MailCraft garde la boîte aux lettres conservée dans ce navigateur, ou on ne le sait pas encore : l'autre boîte aux lettres n'est pas enregistrée ici. Dès que cet onglet le peut, seul Remplacer la boîte aux lettres conservée l'écrit définitivement à la place de celle conservée."
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -3987,6 +4011,11 @@ msgstr "Terminé le {date}"
 msgid "Completed."
 msgstr "Terminé."
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Confidential"
+msgstr ""
+
 #. command label, interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
@@ -4443,7 +4472,7 @@ msgid "Couldn't save the draft '{subject}' on the server: the server says {why}.
 msgstr "Impossible d'enregistrer le brouillon « {subject} » sur le serveur : le serveur indique {why}."
 
 #. interface
-#: crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "Couldn't save the mailbox: {error}"
 msgstr "Impossible d'enregistrer la boîte aux lettres : {error}"
@@ -5265,6 +5294,12 @@ msgstr "Télécharger"
 msgid "Download Exchange Messages in Full"
 msgstr "Télécharger intégralement les messages Exchange"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download It"
+msgstr "La télécharger"
+
 #. command label
 #: crates/engine/src/cmd/jmap_mail.rs
 #, fuzzy
@@ -5308,6 +5343,12 @@ msgid "Download Pictures in Mail from Contacts"
 msgstr "Télécharger les images du courrier des contacts"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download a Copy First"
+msgstr "Télécharger d'abord une copie"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "Download from contacts"
@@ -5318,6 +5359,12 @@ msgstr "Télécharger depuis les contacts"
 #, fuzzy
 msgid "Download in all mail"
 msgstr "Télécharger dans tous les courriers"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download it first to keep a copy of it as it is."
+msgstr "Téléchargez-la d'abord pour en garder une copie telle quelle."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5354,6 +5401,12 @@ msgstr "Télécharger automatiquement les images du courrier"
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "Télécharger les images du courrier des personnes de mes contacts"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Download the Stored Mailbox"
+msgstr "Télécharger la boîte aux lettres conservée"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -7489,6 +7542,18 @@ msgstr "C'est à l'organisateur de décider de sa périodicité."
 msgid "How many messages each folder holds and the space they take"
 msgstr "Le nombre de messages que contient chaque dossier et l'espace qu'ils occupent"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Open It"
+msgstr "J'ai la copie : ouvrir"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Replace It"
+msgstr "J'ai la copie : remplacer"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -8197,6 +8262,12 @@ msgid "It is kept by the server of {who}, and changes made here are not sent bac
 msgstr "Il est conservé par le serveur de {who}, et les modifications faites ici ne lui sont pas encore renvoyées, il ne peut donc pas être fusionné ici."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "It is left as it is: nothing is kept in this browser until you choose to replace it. Download it to keep a copy, and keep your work as a file with Open & Export."
+msgstr "Elle est laissée telle quelle : rien n'est conservé dans ce navigateur tant que vous ne choisissez pas de la remplacer. Téléchargez-la pour en garder une copie, et gardez votre travail dans un fichier avec Ouvrir et exporter."
+
+#. interface
 #: crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "It is no longer on your calendar, so the answer can't be changed from here."
@@ -8561,6 +8632,12 @@ msgstr "Conserver cette règle sur le serveur de {address} : elle s'y exécute a
 #, fuzzy
 msgid "Keep this version"
 msgstr "Conserver cette version"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Keep this window's mailbox in this browser in its place, from now on"
+msgstr "Conserver désormais la boîte aux lettres de cette fenêtre à sa place dans ce navigateur"
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
@@ -9720,6 +9797,11 @@ msgstr "Marquer comme non lu"
 #, fuzzy
 msgid "Mark as verified"
 msgstr "Marquer comme vérifiée"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Mark the message as confidential"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeActions.kt
@@ -11674,6 +11756,36 @@ msgid "Not kept anywhere yet: use Open & Export › Save Mailbox As."
 msgstr "Conservée nulle part pour l'instant : utilisez Ouvrir et exporter › Enregistrer la boîte aux lettres sous."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser yet: checking whether another MailCraft tab keeps the mailbox stored here. Nothing is saved until that is known; if it takes long, keep your work as a file with Open & Export."
+msgstr "Pas encore conservé dans ce navigateur : vérification qu'aucun autre onglet MailCraft ne garde la boîte aux lettres conservée ici. Rien n'est enregistré avant de le savoir ; si cela dure, gardez votre travail dans un fichier avec Ouvrir et exporter."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: another MailCraft tab keeps the mailbox stored here. Close that tab: this one then keeps it (or says if it changed meanwhile). Until then, keep your work as a file with Open & Export."
+msgstr "Pas conservé dans ce navigateur : un autre onglet MailCraft garde la boîte aux lettres conservée ici. Fermez cet onglet : celui-ci la garde alors (ou signale si elle a changé entre-temps). D'ici là, gardez votre travail dans un fichier avec Ouvrir et exporter."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here couldn't be read, and is left as it is until you choose Replace the Stored Mailbox (File › Info). Keep your work as a file with Open & Export."
+msgstr "Non conservé dans ce navigateur : la boîte aux lettres conservée ici n'a pas pu être lue et reste telle quelle jusqu'à ce que vous choisissiez Remplacer la boîte aux lettres conservée (Fichier › Informations). Gardez votre travail dans un fichier avec Ouvrir et exporter."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here isn't the one in this window (another MailCraft tab saved it, or another mailbox was opened here). Reload this page to see the stored one, keep this one as a file with Open & Export, or choose Replace the Stored Mailbox (File › Info)."
+msgstr "Pas conservé dans ce navigateur : la boîte aux lettres conservée ici n'est pas celle de cette fenêtre (un autre onglet MailCraft l'a enregistrée, ou une autre boîte aux lettres a été ouverte ici). Rechargez cette page pour voir celle conservée, gardez celle-ci dans un fichier avec Ouvrir et exporter, ou choisissez Remplacer la boîte aux lettres conservée (Fichier › Infos)."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the page couldn't read its storage, so nothing is written there. Reload the page to try again, and keep your work as a file with Open & Export."
+msgstr "Non conservé dans ce navigateur : la page n'a pas pu lire son stockage, donc rien n'y est écrit. Rechargez la page pour réessayer, et gardez votre travail dans un fichier avec Ouvrir et exporter."
+
+#. interface
 #: crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Not looked up in the address list: {names}"
@@ -11799,6 +11911,30 @@ msgstr "Vide : remplace ce qui est ouvert ici"
 msgid "Nothing is added to your mail until it has all been read."
 msgstr "Rien n'est ajouté à votre courrier tant que tout n'a pas été lu."
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is kept in this browser's storage here"
+msgstr "Rien n'est conservé ici dans le stockage de ce navigateur"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while another MailCraft tab keeps the mailbox stored here. Close that tab first."
+msgstr "Rien n'est remplacé tant qu'un autre onglet MailCraft garde la boîte aux lettres conservée ici. Fermez d'abord cet onglet."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while the page checks whether another MailCraft tab keeps the mailbox stored here. Try again in a moment."
+msgstr "Rien n'est remplacé pendant que la page vérifie si un autre onglet MailCraft garde la boîte aux lettres conservée ici. Réessayez dans un instant."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced: this browser didn't let the page read its storage. Reload the page to try again."
+msgstr "Rien n'est remplacé : ce navigateur n'a pas laissé la page lire son stockage. Rechargez la page pour réessayer."
+
 #. what a command says
 #: crates/engine/src/cmd/calendar/share.rs
 #, fuzzy
@@ -11896,6 +12032,18 @@ msgid "Nothing was done: what you were asked about has changed since. Ask again.
 msgstr "Rien n'a été fait : ce sur quoi vous avez été interrogé a changé depuis. Recommencez."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: another mailbox opened in this window since you were asked. Ask again."
+msgstr "Rien n'a été remplacé : une autre boîte aux lettres s'est ouverte dans cette fenêtre depuis la question. Redemandez."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: download the mailbox kept in this browser first, so that a copy of it is kept."
+msgstr "Rien n'a été remplacé : téléchargez d'abord la boîte aux lettres conservée dans ce navigateur, pour en garder une copie."
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Nothing was sent to Microsoft, and your password isn't kept."
@@ -11906,6 +12054,12 @@ msgstr "Rien n'a été envoyé à Microsoft, et votre mot de passe n'est pas con
 #, fuzzy
 msgid "Nothing was sent: the mailbox couldn't be saved first ({error})"
 msgstr "Rien n'a été envoyé : la boîte aux lettres n'a pas pu être enregistrée au préalable ({error})"
+
+#. interface
+#: crates/ui-egui/src/sending.rs
+#, fuzzy
+msgid "Nothing was sent: this tab's mailbox isn't kept in this browser, so the message couldn't be marked as sending first. {why}"
+msgstr "Rien n'a été envoyé : la boîte aux lettres de cet onglet n'est pas conservée dans ce navigateur, le message n'a donc pas pu être marqué comme en cours d'envoi. {why}"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt
@@ -14116,6 +14270,11 @@ msgstr "Retirer le délai"
 msgid "Remove this account and the mail kept for it here"
 msgstr "Supprimer ce compte et le courrier conservé ici pour lui"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Remove this account from your webmail. Its mail stays with its own provider."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt
 #, fuzzy
@@ -14245,6 +14404,12 @@ msgstr "Remplacer"
 msgid "Replace All"
 msgstr "Tout remplacer"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace It"
+msgstr "La remplacer"
+
 #. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
@@ -14256,6 +14421,12 @@ msgstr "Remplacer le texte de l'objet"
 #, fuzzy
 msgid "Replace Text at Position"
 msgstr "Remplacer le texte à l’emplacement indiqué"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace the Stored Mailbox"
+msgstr "Remplacer la boîte aux lettres conservée"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -15903,10 +16074,22 @@ msgid "Shapes"
 msgstr "Formes"
 
 #. android, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Share"
 msgstr "Partager"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"Share\n"
+"Folder"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Share Folder"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -16399,6 +16582,11 @@ msgstr "Se reconnecter"
 #, fuzzy
 msgid "Sign In Again for Automatic Replies"
 msgstr "Se reconnecter pour les réponses automatiques"
+
+#. name
+#: crates/ui-egui/src/account_panel.rs
+msgid "Sign In with a Different Account"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt crates/ui-egui/src/account_setup.rs
@@ -16917,6 +17105,12 @@ msgstr "Placer ce calendrier à côté des autres"
 #, fuzzy
 msgid "Start"
 msgstr "Début"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Start Over and Replace It"
+msgstr "Recommencer et la remplacer"
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -18608,6 +18802,36 @@ msgid "The mailbox could not be read."
 msgstr "La boîte aux lettres n'a pas pu être lue."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser changed since it was downloaded, so nothing was replaced. Download it again first."
+msgstr "La boîte aux lettres conservée dans ce navigateur a changé depuis son téléchargement, donc rien n'a été remplacé. Téléchargez-la d'abord à nouveau."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser couldn't be opened"
+msgstr "La boîte aux lettres conservée dans ce navigateur n'a pas pu être ouverte"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is now this one."
+msgstr "La boîte aux lettres conservée dans ce navigateur est maintenant celle-ci."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the one in this window, for good."
+msgstr "La boîte aux lettres conservée dans ce navigateur est remplacée définitivement par celle de cette fenêtre."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the other one as soon as it is saved, for good."
+msgstr "La boîte aux lettres conservée dans ce navigateur est remplacée par l'autre dès que celle-ci est enregistrée, définitivement."
+
+#. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
 msgid "The meeting these proposals are for isn't on your calendar."
@@ -19693,10 +19917,22 @@ msgid "There is no picture on the clipboard."
 msgstr "Le Presse-papiers ne contient pas d'image."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is no stored mailbox to download"
+msgstr "Il n'y a aucune boîte aux lettres conservée à télécharger"
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "There is no such account"
 msgstr "Ce compte n'existe pas"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is nothing to replace: this window's changes are kept in this browser as they come."
+msgstr "Il n'y a rien à remplacer : les modifications de cette fenêtre sont conservées dans ce navigateur au fur et à mesure."
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -19912,6 +20148,12 @@ msgstr "Cette pièce jointe n'a pas pu être prévisualisée."
 #, fuzzy
 msgid "This attachment is too large to preview."
 msgstr "Cette pièce jointe est trop volumineuse pour être prévisualisée."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "This browser didn't let the page read its storage."
+msgstr "Ce navigateur n'a pas laissé la page lire son stockage."
 
 #. what a command says
 #: crates/engine/src/sync_driver/free_busy.rs
@@ -21775,6 +22017,12 @@ msgid "What MailCraft sends, and to whom"
 msgstr "Ce que MailCraft envoie, et à qui"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What couldn't be read is lost."
+msgstr "Ce qui n'a pas pu être lu est perdu."
+
+#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "What happened"
@@ -21799,10 +22047,22 @@ msgid "What is bundled in this app, and under which licence"
 msgstr "Ce que contient cette application, et sous quelle licence"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "What is kept in this browser now, as it is"
+msgstr "Ce qui est conservé dans ce navigateur maintenant, tel quel"
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "What is on the system's clipboard isn't this appointment"
 msgstr "Le contenu du presse-papiers du système n'est pas ce rendez-vous"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What is stored in this browser now, which isn't the mailbox in this window, is lost."
+msgstr "Ce qui est conservé maintenant dans ce navigateur, qui n'est pas la boîte aux lettres de cette fenêtre, est perdu."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -24741,6 +25001,11 @@ msgstr "la Boîte de réception de ce compte n'a pas encore été lue"
 #, fuzzy
 msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "la clé OpenPGP est plus volumineuse que ce qu'une clé publique peut être conservée"
+
+#. what a command says
+#: crates/engine/src/cmd/ews_mail.rs
+msgid "the account has no address list"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
@@ -27838,13 +28103,13 @@ msgid_plural "{n} older messages taken back to its headers"
 msgstr[0] "{n} ancien message ramené à ses en-têtes"
 msgstr[1] "{n} anciens messages ramenés à leurs en-têtes"
 
-#. interface
-#: crates/ui-egui/src/mail_view.rs
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt crates/ui-egui/src/mail_view.rs
 #, fuzzy
-msgid "{n} older message wasn't searched: its text isn't loaded yet"
-msgid_plural "{n} older messages weren't searched: their text isn't loaded yet"
-msgstr[0] "{n} message plus ancien n'a pas été parcouru par la recherche : son texte n'est pas encore chargé"
-msgstr[1] "{n} messages plus anciens n'ont pas été parcourus par la recherche : leur texte n'est pas encore chargé"
+msgid "{n} older message wasn't searched: there wasn't time to read it"
+msgid_plural "{n} older messages weren't searched: there wasn't time to read them"
+msgstr[0] "{n} message plus ancien n'a pas été parcouru par la recherche : le temps a manqué"
+msgstr[1] "{n} messages plus anciens n'ont pas été parcourus par la recherche : le temps a manqué"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TasksScreen.kt

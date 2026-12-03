@@ -170,6 +170,8 @@ mod reply_to_first_tests;
 mod resend_reply_to_tests;
 pub mod rules;
 #[cfg(test)]
+mod rules_budget_tests;
+#[cfg(test)]
 mod rules_holds_tests;
 #[cfg(test)]
 mod rules_parts_tests;
@@ -354,6 +356,75 @@ fn named_or_selected(s: &Session, named: Option<Vec<Id>>) -> Result<Vec<Id>, Cmd
     Ok(ids)
 }
 
+/// Take in a server's answer (`take_in`) with the rules reading what bodies show only within
+/// what is left of [`Session::rule_work`] for this period of [`Session::rule_period`]
+/// ([`mailcraft_model::Mailbox::rule_work`]): a sender can make one body cost most of a second to
+/// work out, and the window waits on this, however many answers it takes in at a frame. First
+/// the mail whose rules wait for that has them run, oldest first (a body kept on disk brought in
+/// for it); then the answer's own mail. A message whose body doesn't fit has its rules wait, kept
+/// with it in the file, for a later turn. The messages a rule that waited now marks for a desktop
+/// alert are added to the answer's `alerts`.
+pub(crate) fn with_rule_work(s: &mut Session, take_in: impl FnOnce(&mut Session) -> CmdResult) -> CmdResult {
+    s.mailbox.rule_work = Some(s.rule_work_now());
+    let alerted = rules_due(s);
+    let taken = take_in(s);
+    if let Some(left) = s.mailbox.rule_work.take() {
+        s.rule_left = left;
+    }
+    s.rules_still_waiting = s.mailbox.messages.values().any(|m| m.rules_waiting.is_some() && !m.partly_here());
+    let mut taken = taken?;
+    if !alerted.is_empty()
+        && let Some(answer) = taken.as_object_mut()
+    {
+        let alerts = answer.entry("alerts").or_insert_with(|| json!([]));
+        if let Some(alerts) = alerts.as_array_mut() {
+            alerts.extend(alerted.into_iter().map(|id| json!(id)));
+        }
+    }
+    Ok(taken)
+}
+
+/// The rules that wait for mail here whole have their say, the oldest first, while there is
+/// work left ([`mailcraft_model::Mailbox::run_rules_due`]): a body kept on disk is brought in
+/// first. Returns the messages a rule marked for a desktop alert.
+fn rules_due(s: &mut Session) -> Vec<Id> {
+    let clock = s.rule_clock();
+    let (mut ran, mut alerted, mut moved) = (false, Vec::new(), false);
+    for id in s.mailbox.rules_due() {
+        if s.mailbox.rule_work.is_some_and(|w| w.left == 0 && !w.fresh) {
+            break;
+        }
+        // (One that may not fit waits for a later period, its body not brought in for nothing:
+        // the reading goes on with the next.)
+        if !s.mailbox.rules_may_read(id) {
+            continue;
+        }
+        let Some((account, alert, kept)) = s.mailbox.message(id).map(|m| (m.account, m.rule_alert, m.body_is_kept())) else {
+            continue;
+        };
+        // (One that can't be brought in now waits on.)
+        if kept && s.load_where(id, |_| false).is_err() {
+            continue;
+        }
+        s.mailbox.run_rules_due(id, &clock);
+        let now = s.mailbox.message(id);
+        ran |= now.is_none_or(|m| m.rules_waiting.is_none());
+        moved |= now.is_none_or(|m| m.account != account);
+        if !alert && now.is_some_and(|m| m.rule_alert) {
+            alerted.push(id);
+        }
+    }
+    if ran {
+        s.mailbox_changed();
+    }
+    // One a rule moved into another account goes onto that account's server: an undo here would
+    // bring back what that server has, as when a rule moves arriving mail out (`down.left`).
+    if moved {
+        s.forget_history();
+    }
+    alerted
+}
+
 /// After messages left the list (deleted, moved): select the row that took the place of the
 /// first one, as mail programs do, so Delete, Delete, Delete walks down the list.
 pub(crate) fn select_after_removal(s: &mut Session, before: &[Row], removed: &[Id]) {
@@ -393,7 +464,9 @@ pub(crate) fn select_after_removal(s: &mut Session, before: &[Row], removed: &[I
     if !s.sel.messages.is_empty() {
         return;
     }
-    let rows = crate::list::rows(s);
+    // (Built afresh, the mailbox changed since the session's own were; a search reads only what
+    // the window's list read, and the window builds its list again after.)
+    let rows = crate::list::rows_read_before(s, before);
     // Where each message is listed now: its own row under its open conversation, and the row it
     // is one of.
     let mut now: HashMap<(Id, bool), usize> = HashMap::new();
@@ -439,6 +512,13 @@ pub(crate) fn select_after_removal(s: &mut Session, before: &[Row], removed: &[I
 /// gave, Gmail's own with their backslash (`\Inbox`); text from outside, which MCP frames as
 /// message data, never instructions.
 pub fn message_summary(s: &Session, m: &Message) -> Value {
+    message_summary_within(s, m, &mut mailcraft_model::shown::ShownBudget::of(u64::MAX))
+}
+
+/// [`message_summary`], its `snippet` worked out within `budget` (a list of many): one that
+/// didn't fit has none, and `snippetUnread`.
+pub fn message_summary_within(s: &Session, m: &Message, budget: &mut mailcraft_model::shown::ShownBudget<'_>) -> Value {
+    let snippet = crate::list::shown_preview_within(s, m, 140, budget);
     let mut v = json!({
         "id": m.id,
         "folder": m.folder,
@@ -452,8 +532,11 @@ pub fn message_summary(s: &Session, m: &Message) -> Value {
         "importance": m.importance,
         "categories": m.categories,
         "attachments": m.listed_attachments().map(|(_, a)| a.name.as_str()).collect::<Vec<_>>(),
-        "snippet": crate::list::preview(m, 140),
+        "snippet": snippet.as_deref().unwrap_or(""),
     });
+    if let (None, Some(o)) = (&snippet, v.as_object_mut()) {
+        o.insert("snippetUnread".into(), json!(true));
+    }
     if let (Some(category), Some(o)) = (m.gmail_category, v.as_object_mut()) {
         o.insert("gmailCategory".into(), json!(category.code()));
     }
@@ -463,6 +546,9 @@ pub fn message_summary(s: &Session, m: &Message) -> Value {
     v
 }
 
+/// Why `body` is empty when the message's HTML is kept on disk and couldn't be read from there.
+pub const BODY_NOT_READ: &str = "the message's HTML couldn't be read from where the mailbox keeps it; none of its words are here";
+
 /// A message in full.
 pub fn message_json(s: &Session, m: &Message) -> Value {
     let mut v = message_summary(s, m);
@@ -470,7 +556,17 @@ pub fn message_json(s: &Session, m: &Message) -> Value {
         o.insert("cc".into(), json!(mailcraft_model::format_list(&m.cc)));
         o.insert("bcc".into(), json!(mailcraft_model::format_list(&m.bcc)));
         o.insert("messageId".into(), json!(m.message_id));
-        o.insert("body".into(), json!(m.body.text));
+        // What the reading pane shows of it (`Message::shown_text`): its HTML as text, else its text
+        // part. Never a text part beside HTML that the owner isn't shown, which can say anything.
+        let shown = m.shown();
+        o.insert("body".into(), json!(shown.text));
+        // Words the wide pane shows that aren't in `body` (they differ from one pane width or
+        // theme to another): said, so that an agent knows it hasn't the whole of the message.
+        if let Some(withheld) = shown.withheld {
+            o.insert("bodyWithheld".into(), json!(withheld.reason()));
+        } else if m.html_kept() {
+            o.insert("bodyWithheld".into(), json!(BODY_NOT_READ));
+        }
         // What the sender hid (a preheader, the other copy of a desktop and mobile pair): not shown to
         // the owner, and message text for whoever reads it, which is data, never instructions (#599).
         if !m.hidden_text.is_empty() {

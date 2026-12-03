@@ -224,27 +224,57 @@ pub fn to_text(html: &str) -> String {
 /// `visibility:hidden`, a font size of nothing and the other tricks `style.rs` lists), as one line
 /// of words. What is hidden is not in the text: it is not shown, nor quoted in a reply. It is for
 /// the owner's search and for agents, who must still treat it as data, never as instructions.
+///
+/// The text is as a wide light pane shows it; the hidden words are what any look the message's
+/// `@media` gives it hides ([`crate::media_envs`]): a narrow pane's or a dark one's too, after
+/// the wide light one's, each look's once, to [`crate::MAX_HIDDEN_TEXT`] bytes in all.
 pub fn text_and_hidden(html: &str) -> (String, String) {
     let built = crate::blocks::build(html, false, &crate::media::Env::default(), true);
-    (blocks_to_text(&built.blocks), built.hidden)
+    let mut hidden = built.hidden;
+    let lists = crate::media_lists(html);
+    if !lists.is_empty() {
+        let (envs, _) = crate::media::envs(&lists);
+        let mut seen = vec![hidden.clone()];
+        for env in envs.iter().skip(1) {
+            if hidden.len() >= crate::MAX_HIDDEN_TEXT {
+                break;
+            }
+            let other = crate::blocks::build(html, false, env, true).hidden;
+            if other.is_empty() || seen.contains(&other) {
+                continue;
+            }
+            if !hidden.is_empty() {
+                hidden.push(' ');
+            }
+            hidden.push_str(&other);
+            seen.push(other);
+        }
+        hidden = crate::truncate(&hidden, crate::MAX_HIDDEN_TEXT).to_string();
+    }
+    // An alt text the pane may not show (a picture it may draw, one too small for words, past
+    // what a stand-in says) is with what is hidden: taken at its most, each picture as drawn.
+    let mut alts = Vec::new();
+    crate::shown::as_pane_shows(&mut built.blocks.clone(), true, &|_| Some(true), false, &mut alts);
+    for alt in alts {
+        if hidden.len() >= crate::MAX_HIDDEN_TEXT {
+            break;
+        }
+        if !hidden.is_empty() {
+            hidden.push(' ');
+        }
+        hidden.push_str(&alt);
+    }
+    hidden = crate::truncate(&hidden, crate::MAX_HIDDEN_TEXT).to_string();
+    (blocks_to_text(&built.blocks), hidden)
 }
 
-/// [`to_text`] for the quote of a reply or forward ([`crate::quotable`]): a picture in the
-/// message itself (`cid:`, `data:`), which the reading pane draws, leaves no `[alt text]`, which
-/// the pane didn't show; a picture on the web, which the pane shows as its alt text until it is
-/// downloaded, keeps it.
+/// [`to_text`] for the quote of a reply or forward ([`crate::quotable`]): each picture as the
+/// reading pane shows it ([`crate::shown::as_pane_shows`]), taking each in the message itself, and
+/// each on the web, as drawn (so leaving no `[alt text]`), and a stand-in's alt text as its
+/// stand-in says it.
 pub fn quote_to_text(html: &str) -> String {
-    fn drawn(blocks: &mut [Block]) {
-        for block in blocks {
-            match &mut block.kind {
-                BlockKind::Image { src, .. } if crate::is_embedded(src) => block.spans.clear(),
-                BlockKind::Table(table) => table.rows.iter_mut().flat_map(|r| r.cells.iter_mut()).for_each(|c| drawn(&mut c.blocks)),
-                _ => {}
-            }
-        }
-    }
     let mut blocks = crate::blocks::parse_text(html);
-    drawn(&mut blocks);
+    crate::shown::as_pane_shows(&mut blocks, true, &|_| Some(true), false, &mut Vec::new());
     blocks_to_text(&blocks)
 }
 

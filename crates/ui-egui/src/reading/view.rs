@@ -94,18 +94,12 @@ impl Doc {
         let lists: Arc<[String]> = message.body.html.as_deref().map(mailcraft_html::media_lists).unwrap_or_default().into();
         let responsive = !lists.is_empty();
         let parsed = message.body.html.as_deref().map(|html| mailcraft_html::parse_in(html, &env));
+        // HTML that came to nothing (only scripts, only pictures that can't be shown) falls back to
+        // the text: decided as for everyone who reads the message (`mailcraft_html::shows_html`).
+        let shows =
+            |blocks: &[Block]| mailcraft_html::shows_html(blocks, &message.body.text, can_download, |src| images::attachment(message, src).is_some());
         let (blocks, sender_dark, from_text) = match parsed {
-            // HTML that came to nothing (only scripts, only pictures that can't be shown) falls back to the text.
-            Some(read) if mailcraft_html::has_text(&read.blocks) || shows_a_picture(&read.blocks, message) || message.body.text.trim().is_empty() => {
-                (read.blocks, read.dark_design, false)
-            }
-            Some(read) if can_download => {
-                let doc = Doc { lists: lists.clone(), responsive, sender_dark: read.dark_design, ..Doc::from_blocks(read.blocks) };
-                if !doc.remote.is_empty() {
-                    return doc;
-                }
-                (mailcraft_html::text_blocks(&message.body.text), false, true)
-            }
+            Some(read) if shows(&read.blocks) => (read.blocks, read.dark_design, false),
             _ => (mailcraft_html::text_blocks(&message.body.text), false, true),
         };
         Doc { lists, responsive, sender_dark, from_text, ..Doc::from_blocks(blocks) }
@@ -124,9 +118,8 @@ impl Doc {
             // A picture that says it is two pixels or less is there to be counted, not seen (the
             // parser drops those; this is the second look). Nor is anything asked for that is
             // not on the web.
-            let tiny = |v: &Option<u16>| v.is_some_and(|v| v <= 2);
             let src = src.trim();
-            if tiny(width) || tiny(height) || !images::is_remote(src) || !seen.insert(src) {
+            if !mailcraft_html::is_offered(src, *width, *height) || !seen.insert(src) {
                 continue;
             }
             if doc.remote.len() < super::remote::MAX_PER_MESSAGE {
@@ -140,16 +133,6 @@ impl Doc {
         doc.cuts = cuts.into();
         doc
     }
-}
-
-/// Whether one of the pictures is written into the message or attached to it.
-fn shows_a_picture(blocks: &[Block], message: &Message) -> bool {
-    let parts = mailcraft_model::shown::PartIndex::new(&message.attachments);
-    mailcraft_html::images(blocks).iter().any(|b| match &b.kind {
-        BlockKind::Image { data: Some(_), .. } => true,
-        BlockKind::Image { src, .. } => parts.find(src).is_some(),
-        _ => false,
-    })
 }
 
 /// A very long paragraph of the message as several blocks, so that it is laid out a part per
@@ -767,6 +750,12 @@ pub fn paint(
                         }
                     }
                 }
+                if let Some(halo) = text.halo {
+                    // A thin edge round each letter over a picture (`TextItem::halo`).
+                    for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0), (-0.7, -0.7), (0.7, -0.7), (-0.7, 0.7), (0.7, 0.7)] {
+                        painter.galley_with_override_text_color(at + vec2(dx, dy), Arc::clone(&galley), halo);
+                    }
+                }
                 painter.galley(at, Arc::clone(&galley), t.text);
                 paint_link_underlines(&painter, at, &galley, &text.links);
             }
@@ -781,7 +770,7 @@ pub fn paint(
                         painter.rect_stroke(rect, 2.0, Stroke::new(1.0, picture.paper.line(t)), egui::StrokeKind::Inside);
                         ctx.request_repaint();
                     }
-                    Picture::Failed => stand_in(&painter, rect, &picture.alt, picture.paper, t, false),
+                    Picture::Failed => stand_in(&painter, rect, mailcraft_html::stand_in_label(&picture.alt).unwrap_or(""), picture.paper, t, false),
                 }
                 if let (Some(marks), Some(_)) = (&marks, part(1)) {
                     painter.rect_filled(rect, 0.0, marks.veil);
@@ -1011,6 +1000,12 @@ fn bullet(painter: &egui::Painter, rect: Rect, depth: u8, color: Color32) {
 /// What stands where a picture is not shown: a quiet frame with a small picture mark and the
 /// picture's description, when it has one. For one that was asked for and could not be had
 /// (`failed`) the mark is struck through, in the colour of a warning.
+/// Whether a stand-in at `rect` writes its words: wrapped, when it is taller than a chip; else
+/// beside its mark, when there is room for them.
+pub(super) fn says_words(rect: Rect) -> bool {
+    rect.height() > super::layout::CHIP_HEIGHT + 0.5 || (rect.width() > 40.0 && rect.height() >= 20.0)
+}
+
 fn stand_in(painter: &egui::Painter, rect: Rect, label: &str, paper: Paper, t: &Tokens, failed: bool) {
     let ink = Paper { fill: paper.shade(t), own: paper.own, asked: None, picture: false }.text(t, true);
     let line = paper.line(t);
@@ -1030,7 +1025,18 @@ fn stand_in(painter: &egui::Painter, rect: Rect, label: &str, paper: Paper, t: &
             painter.line_segment([from, to], Stroke::new(1.6, t.orange));
         }
     }
-    if !label.is_empty() && rect.width() > 40.0 && rect.height() >= 20.0 {
+    if label.is_empty() {
+        return;
+    }
+    if !says_words(rect) {
+        return;
+    }
+    if rect.height() > super::layout::CHIP_HEIGHT + 0.5 {
+        // Wrapped, as it was laid out (`picture_tile`).
+        let (left, top, wrap) = super::layout::stand_in_words(rect.width());
+        let galley = painter.layout(label.to_string(), regular(super::layout::CHIP_FONT), ink, wrap);
+        painter.with_clip_rect(rect).galley(pos2(rect.min.x + left, rect.min.y + top), galley, ink);
+    } else {
         paint_clipped(painter, pos2(rect.min.x + 23.0, rect.min.y + 12.0), rect.width() - 28.0, label, regular(11.5), ink);
     }
 }

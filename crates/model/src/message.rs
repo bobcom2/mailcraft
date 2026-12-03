@@ -825,11 +825,19 @@ impl Message {
     /// while its server is asked to delete it: the content kept on disk for it is named by
     /// nothing once the mailbox file no longer has the message, and goes with the next sweep.
     pub fn to_fetch_again(&mut self) {
+        /// How much HTML its preview is worked out of (bytes, each look counting once).
+        const PREVIEW_WORK: u64 = 256 << 10;
         let had_files = self.has_attachments();
         // (The text in memory, when there is one: a short text stays in the mailbox file while
         // its HTML is kept on disk. Not the words that say the text couldn't be read.)
+        // What the reading pane shows of it (`Message::shown_text`), never a text part beside
+        // HTML it doesn't show: none when its HTML is kept on disk, whose words aren't here.
         let failed = self.kept.as_deref().is_some_and(|k| k.failed);
-        let preview = if failed { String::new() } else { self.body.text.chars().take(PREVIEW_CHARS).collect() };
+        // (Within a small budget: a copy is written so at every save, and a body that costs more
+        // to work out is fetched again with no preview, as one whose HTML is on disk.)
+        let mut budget = crate::shown::ShownBudget::of(PREVIEW_WORK);
+        let shown = if failed { None } else { self.shown_within(&mut budget) };
+        let preview = shown.map(|shown| shown.text.chars().take(PREVIEW_CHARS).collect()).unwrap_or_default();
         self.body = Body { text: preview, html: None };
         self.hidden_text = String::new();
         self.attachments.clear();

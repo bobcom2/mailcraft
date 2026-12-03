@@ -22,6 +22,7 @@ mailcraft-mime = { workspace = true }
 mailcraft-mime-model = { workspace = true }
 # S/MIME Digital signatures checked where a message is read (#30).
 mailcraft-smime = { workspace = true }
+mailcraft-ber = { workspace = true }
 # OpenPGP Digital signatures checked where a message is read, and Public keys read for import (#30).
 mailcraft-openpgp = { workspace = true }
 mailcraft-ical = { workspace = true }

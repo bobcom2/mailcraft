@@ -21,6 +21,7 @@ mod release_notes;
 mod spdx;
 mod stats;
 mod test_files;
+mod text_part;
 mod version;
 mod version_code;
 mod wasm_clock;
@@ -39,6 +40,8 @@ commands:
   assets          check that every icon/image/font/asset is attributed in ATTRIBUTION.md
   spdx [--fix]    check that every Rust file starts with its SPDX copyright and licence lines
   test-files      tests live in files of their own: no new inline `#[cfg(test)] mod … { }` (CONTRIBUTING.md)
+  text-part       a message's text part is read as it is (`body.text`) only where xtask/text-part-readers.txt
+                  says so; what a message says is `Message::shown_text()` (GHSA-xh67-66vf-wmp6)
   layers          enforce the crate dependency layering (docs/architecture.md)
   workflows       no job of .github/workflows that holds signing material builds or runs what was built;
                   no `permissions: read-all`; curl only with `--proto =https` (docs/releasing.md)
@@ -46,7 +49,7 @@ commands:
   wasm            cargo check --target wasm32-unknown-unknown for the wasm-safe crates
   wasm-clock      no std clock or sleep (they panic there) in code the browser build runs (#1337)
   deny            cargo deny check (advisories, licences, bans, sources; see deny.toml)
-  ci              the cheap checks first (fmt --check, assets, spdx, test-files, workflows, layers, wasm-clock,
+  ci              the cheap checks first (fmt --check, assets, spdx, test-files, text-part, workflows, layers, wasm-clock,
                   i18n --check, release-notes, docs-log), then clippy -D warnings, test, wasm, deny
                   (stops at first failure; XTASK_CI_ONLY=a,b runs only those steps, XTASK_CI_SKIP=a,b skips them)
   stats [--exact] count tests and lines per crate (--exact: ask the test harness via `-- --list`)
@@ -84,6 +87,7 @@ fn main() -> ExitCode {
         Some("assets") => assets::run(&root()),
         Some("spdx") => spdx::run(&root(), rest.contains(&"--fix")),
         Some("test-files") => test_files::run(&root()),
+        Some("text-part") => text_part::run(&root()),
         Some("layers") => cmd_layers(),
         Some("workflows") => workflows::run(&root()),
         Some("mobile") => mobile::run(&root()),
@@ -316,6 +320,7 @@ fn cmd_ci() -> Result<(), String> {
         ("assets", Box::new(|| assets::run(&root()))),
         ("spdx", Box::new(|| spdx::run(&root(), false))),
         ("test-files", Box::new(|| test_files::run(&root()))),
+        ("text-part", Box::new(|| text_part::run(&root()))),
         ("workflows", Box::new(|| workflows::run(&root()))),
         ("layers", Box::new(cmd_layers)),
         ("wasm-clock", Box::new(|| metadata().and_then(|m| wasm_clock::run(&root(), &m)))),

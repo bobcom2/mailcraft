@@ -1,6 +1,6 @@
 # JMAP accounts
 
-> **Last reviewed:** 2026-10-28 · **Last updated:** 2026-11-14 · **Change:** minor
+> **Last reviewed:** 2026-10-28 · **Last updated:** 2026-11-25 · **Change:** minor
 
 A JMAP account is one whose server speaks JMAP (RFC 8620 and RFC 8621) over HTTPS. MailCraft reads
 such an account in the browser build, takes what you change in its mail up to its server, and sends
@@ -206,6 +206,7 @@ then serve it (`trunk serve` in `apps/mailcraft-web`) and open it: Send/Receive 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-11-25 | minor | Contacts kept in step both ways over JMAP for Contacts (#1068, #1076) |
 | 2026-11-14 | patch | #1074: which identity a message is sent as (not an alias with an identity of its own), and that who got a blind copy isn't kept after sending |
 | 2026-11-13 | patch | #1074 part 2: a copy still marked as a draft may have gone too, and it may be in Drafts; what is read or flagged here is not in the message sent; a copy is moved into Sent on a server that keeps an email in one mailbox |
 | 2026-11-13 | patch | #1074 part 2: a message whose answer was lost says to look in Sent for a copy no longer marked as a draft, since a copy is there either way |

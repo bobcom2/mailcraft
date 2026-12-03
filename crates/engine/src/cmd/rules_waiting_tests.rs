@@ -589,6 +589,29 @@ fn an_agents_edit_of_mail_waiting_for_its_rules_doesnt_let_a_later_rule_copy_it_
     );
 }
 
+/// Rules that wait for time to read the text, none of which has run, run as they would have
+/// when the message is fetched: one that copies it into another account copies it, though its
+/// flag changed meanwhile (no rule read the flag before).
+#[test]
+fn a_fetch_runs_rules_that_waited_for_time_as_they_would_have_run() {
+    let mut s = Session::empty();
+    let (account, _, _) = microsoft_with(&mut s, "Kept");
+    let (to, b) = imap_inbox(&mut s);
+    let out = json!({"name": "Plans to Blake", "account": account, "server": false,
+        "conditions": [{"type": "subjectContains", "value": "Plan"}], "actions": [{"type": "copyTo", "value": to}]});
+    s.run("rules.add", &out).unwrap();
+    arrives(&mut s, account, "Plan");
+    let m = here(&s, account, "N1").id;
+    let message = std::sync::Arc::make_mut(s.mailbox.messages.get_mut(&m).unwrap());
+    let waiting = message.rules_waiting.as_mut().unwrap();
+    (waiting.deferred, waiting.rules) = (true, vec![mailcraft_model::RuleWaiting { rule: s.mailbox.rules[0].id, delete_only: false }]);
+    s.run("mail.flag", &json!({"id": m})).unwrap();
+    let fetched = vec![whole("N1", "Plan", "", "The plan.")];
+    graph_mail::apply_graph_fetch(&mut s, GraphFetchResult { account, email: ME.into(), fetched, ..Default::default() }).unwrap();
+    assert_eq!(copies(&s, to, b), (1, 1), "copied into the other account");
+    assert!(s.mailbox.messages.values().all(|m| m.rules_waiting.is_none()));
+}
+
 /// The owner's first rule keeps Private mail where it is ("sensitivity is private: flag it, stop
 /// processing more rules"); the second files Zoe's mail into an IMAP account's Inbox. New mail
 /// on a Microsoft account is listed before it is fetched, so the first rule can't tell yet: a
@@ -1578,7 +1601,7 @@ Content-Disposition: attachment; filename=\"plan.pdf\"\r\nContent-Transfer-Encod
                 && m.read_header.contains("carl@"),
             "sent {sent}: {m:?}"
         );
-        let how = Matching { addresses_only: false, me: ME, zone: s.zone() };
+        let how = Matching { addresses_only: false, me: ME, zone: s.zone(), shown: None };
         for c in &conditions {
             assert!(!c.holds_in(m, &how) && c.unread_in(m), "sent {sent}: {c:?}");
             let when = Rule { enabled: true, conditions: vec![c.clone()], actions: vec![Action::MarkRead], ..Default::default() };

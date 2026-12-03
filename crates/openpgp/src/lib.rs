@@ -126,6 +126,25 @@ pub fn verify(original: &[u8], from: &str, keys: &KeyRing, now: u64, verified: i
     Some(checked)
 }
 
+/// The part of `original` at `path` ([`Coverage::path`]): as [`verify`] goes down, the first part
+/// of a `multipart/mixed` at each step. `None` when there is none such.
+pub fn part_at<'a>(original: &'a [u8], path: &[usize]) -> Option<&'a [u8]> {
+    if original.len() > MAX_MESSAGE || path.len() > MAX_DEPTH {
+        return None;
+    }
+    let mut part = original;
+    for &at in path {
+        let (headers, body) = mime::split(part);
+        let content_type = headers.content_type();
+        if content_type.value != "multipart/mixed" || at != 0 {
+            return None;
+        }
+        let boundary = content_type.get("boundary").filter(|b| !b.is_empty())?;
+        part = *mime::parts(body, boundary, 1).first()?;
+    }
+    Some(part)
+}
+
 /// Whether a message too large to check is a signed one, told cheaply: a PGP/MIME type at the
 /// top, or a cleartext-signed block anywhere in it.
 fn looks_signed(original: &[u8]) -> bool {

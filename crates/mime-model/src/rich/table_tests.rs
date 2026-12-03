@@ -92,7 +92,9 @@ fn empty_rows_obey_the_html_table_row_limit() {
         BlockKind::Table(table) => Some(table),
         _ => None,
     });
-    assert_eq!(table.unwrap().rows.len(), MAX_TABLE_ROWS);
+    // (Past the cap the grid isn't given: the pane's read leaves the empty rows out, and its one
+    // cell is a paragraph.)
+    assert!(table.is_none_or(|table| !table.compose_grid && table.rows.len() <= MAX_TABLE_ROWS));
     assert_eq!(from_html_for_compose(&html).to_plain(), "First");
 }
 
@@ -247,4 +249,56 @@ fn deeply_nested_tables_and_giant_spans_remain_bounded() {
     assert!(!saved.contains("danger()"));
     assert!(!saved.contains("9999999"));
     assert!(saved.matches("<table").count() <= 2);
+}
+
+#[test]
+fn a_hidden_link_on_white_space_in_a_pasted_table_is_not_sent() {
+    let html = r#"<table><td></tbody><a href="https://example.org/SECRET"><table style="display:none" role="presentation"><table></table></table></tr>&nbsp;<a href="https://example.org/ok">visible</a>"#;
+    let saved = to_html(&from_html_for_compose(html));
+    assert!(!saved.contains("example.org/SECRET"), "{saved}");
+    assert!(saved.contains("visible"), "{saved}");
+}
+
+/// A draft's own table with every cell empty shows nothing, as the reading pane shows nothing of
+/// it, and so doesn't come back when the draft is reopened.
+#[test]
+fn a_drafts_table_with_every_cell_empty_does_not_come_back() {
+    let cell = r#"<td colspan="1" rowspan="1" align="left"></td>"#;
+    let html = format!(
+        r#"<table data-mailcraft-grid="1" border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse"><tr>{cell}{cell}</tr><tr>{cell}{cell}</tr></table>"#
+    );
+    let saved = to_html(&from_html_with_pictures(&html, &mut |_| None));
+    assert!(!saved.contains("<table"), "{saved}");
+}
+
+/// Cells whose text the reading pane hides give the table sent no shape of theirs: no spans, no
+/// header cell, no empty rows.
+#[test]
+fn hidden_cells_give_the_table_sent_no_shape() {
+    let html = r#"<table><tr><td>Hi</td></tr><tr><th style="font-size:0" colspan="7" rowspan="3" align="right">SECRET</th></tr><tr><td style="visibility:hidden" colspan="5">S2</td></tr></table>"#;
+    let draft = html.replace("<table", r#"<table data-mailcraft-grid="1""#);
+    for saved in [to_html(&from_html_for_compose(html)), to_html(&from_html_with_pictures(&draft, &mut |_| None))] {
+        for word in ["SECRET", "S2", "colspan=\"7\"", "colspan=\"5\"", "rowspan=\"3\"", "<th", "<tr></tr>"] {
+            assert!(!saved.contains(word), "{word}: {saved}");
+        }
+        assert!(saved.contains("Hi"), "{saved}");
+    }
+}
+
+/// A size, a font or a list number the reading pane doesn't give a word isn't sent with it.
+#[test]
+fn a_look_the_pane_doesnt_give_a_word_is_not_sent() {
+    for (html, word) in [
+        (
+            r##"<table><td><td colspan="2">A<td> </span><tbody><button>B</button><p style="font-size:61px"></td></td><font color="#2662ca" face="F"> C <sup>D</sup>"##,
+            "font-size:24pt",
+        ),
+        (r#"<table>A<font face="X"> <td><img alt="P" src="https://e.example/p.png" width="20" height="20"><font face="Y"><tfoot>B"#, "font-family:x"),
+    ] {
+        let saved = to_html(&from_html_for_compose(html));
+        assert!(!saved.contains(word), "{word}: {saved}");
+    }
+    // (The pane bullets the word: it is no item of the numbered list.)
+    let saved = to_html(&from_html_for_compose("<ol start=123><li>safe</li></ol><table><ol start=123><tr><td></tbody><li>word"));
+    assert!(saved.contains("<ul style=\"margin-top:0;margin-bottom:0\"><li>word"), "{saved}");
 }

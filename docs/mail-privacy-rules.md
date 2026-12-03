@@ -1,6 +1,6 @@
 # Mail privacy and hostile-input rules (full detail)
 
-> **Last reviewed:** 2026-11-17 · **Last updated:** 2026-11-22 · **Change:** patch
+> **Last reviewed:** 2026-11-17 · **Last updated:** 2026-11-28 · **Change:** minor
 
 The detailed rules behind `AGENTS.md` › Mail is private and mail is hostile. Read this before touching HTML rendering, picture or sender-image fetching, sign-in/OAuth scopes, secrets, Favorites, provider lookup, Exchange/EWS setup, TLS or header writing.
 
@@ -20,5 +20,9 @@ The detailed rules behind `AGENTS.md` › Mail is private and mail is hostile. R
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-11-28 | patch | A sender's picture goes only by an `Authentication-Results` nobody but the account's server can have written: on Exchange Online its own above its edge hop, elsewhere a provider's that writes one on every message, or one with the server's id above the hop at which it took the mail in; a Cyrus store's own hop is not looked past, so its mail never vouches; nor does mail a version before split, whose server hop may be in its block (written out as a message, an export or a copy put on a server, it leaves its verdicts behind), or mail from a file (#2059) |
+| 2026-11-27 | minor | The presentation whitelist adds a table's `cellpadding`, Outlook's `mso-padding-alt`, `mso-margin-top-alt` and `mso-margin-bottom-alt` (only where the plain property is missing), and a `height` on an empty block or cell with a background, drawn as a bar of at most 64 pixels (#1966) |
+| 2026-11-27 | minor | The weight read from `font-weight` is kept as its number (and `lighter`, `bolder`), not only as bold; the phone draws a message's families in its own fonts by kind (#1966) |
+| 2026-11-25 | minor | Contacts of a Microsoft account go to its server only with the owner's permission (Contacts.ReadWrite, Contacts.ReadWrite.Shared, asked for by a job of its own, never on a sign-in's page), only the fields changed, and somebody else's folder that refuses a change can only be read (#1917) |
 | 2026-11-22 | patch | A reply's or forward's quoted original leaves out everything the reading pane leaves out, ended where the pane ends it, at the width and in the theme of the pane or window it was read in, as the other places that read it for one not read there, else only what every look shows (none of its body when its looks can't all be told), however a template, a hidden element or an element left out whole nest; only the pictures the pane drew, no tooltips, no descriptions of drawn pictures in the message; items made from a message start with the same text; an original shown as its text part is quoted as that text, one not read there as HTML unless the HTML holds nothing |
 | 2026-11-17 | major | First version: the detailed mail privacy rules, moved word for word from `AGENTS.md` to keep the agent instructions short |

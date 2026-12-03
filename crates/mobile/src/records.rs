@@ -81,6 +81,9 @@ pub struct MessageWindow {
     pub total: u32,
     pub offset: u32,
     pub rows: Vec<MessageRow>,
+    /// How many messages a search didn't get to (working out the text of their bodies ran past
+    /// its time): not among the rows, and to be told to the owner, never taken for no match.
+    pub unsearched: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]

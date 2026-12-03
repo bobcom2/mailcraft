@@ -223,6 +223,8 @@ const SAFE: &[&str] = &[
     "compose.suggest",
     "compose.highImportance",
     "compose.lowImportance",
+    // (Hestia build) The Confidential marking of the message being written, like its importance.
+    "compose.confidential",
     "compose.saveDraft",
     "compose.close",
     // Moves a message being written into a window of its own (#286): nothing of it changes.
@@ -648,6 +650,9 @@ const SETTINGS: &[&str] = &[
 ];
 
 const NEVER: &[&str] = &[
+    // (Hestia build) Share Folder: who else may read or manage one of the owner's folders is the
+    // owner's own choice, made in the page's sharing dialog; an agent never opens it.
+    "ui.shareFolder",
     "ui.signatureFile",
     "ui.chooseSignatureFile",
     // The owner's Dismiss and Snooze of a follow-up reminder (#948): an agent never does either
@@ -738,6 +743,9 @@ const NEVER: &[&str] = &[
     // Another program (the file manager) started on the owner's screen, as for an attachment
     // (#460): only ever the owner's own click.
     "ui.openDataFolder",
+    // The mailbox kept in the browser's storage, replaced or downloaded: only the owner's click.
+    "ui.replaceStoredMailbox",
+    "ui.downloadStoredMailbox",
     // The redacted log tail, and the clipboard overwritten with it.
     "ui.copyDiagnostics",
     // Only the owner may configure an OAuth registration; an agent has no route to its

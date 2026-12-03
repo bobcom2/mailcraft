@@ -1,6 +1,6 @@
 # Interface parity
 
-> **Last reviewed:** 2026-10-21 · **Last updated:** 2026-11-22 · **Change:** minor · **Target:** Microsoft Outlook (Microsoft 365, classic desktop)
+> **Last reviewed:** 2026-10-21 · **Last updated:** 2026-11-28 · **Change:** minor · **Target:** Microsoft Outlook (Microsoft 365, classic desktop)
 
 How the window compares with the target's. The look is the Craft apps' own (MailCraft's own colours,
 a cool grey window and a blue accent, one set of tokens for every pane); the *arrangement* is the one
@@ -118,18 +118,34 @@ people use Outlook's to be told of some mail alone, and for a Gmail account set 
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-11-28 | minor | European Portuguese as a preview language (Português europeu (pré-visualização)). |
+| 2026-11-28 | patch | #2062: desktop IMAP first-refusal retry retains the password during a bounded authentication-only reconnect; persistent refusal follows the existing prompt |
+| 2026-11-27 | patch | #2035: Nested IMAP folders show the last part of their server path when their parent is present locally |
+| 2026-11-26 | minor | Composer attachment chips can open the attached copy, with a browser download and separate Remove button. |
+| 2026-11-26 | minor | #1950: Folder pane: a collapsed account, and a collapsed All Accounts, show the unread mail under them |
+| 2026-11-23 | minor | Brazilian Portuguese as a preview language (Português do Brasil (pré-visualização)). |
+| 2026-11-23 | minor | #1800: Clock choice (Automatic, 12-hour, 24-hour) in File › Options › General; text sent to others keeps the language's clock |
+| 2026-11-23 | minor | #625: Folder pane: All Accounts at the top (two accounts at least): All Inboxes, All Drafts, All Sent Items, All Deleted Items and All Archives, each every account's folder of that kind in one list with an account stripe and name on each row |
+| 2026-11-22 | minor | #1835: Japanese as a preview language: 日本語 (プレビュー) in File › Options, a 24-hour clock, the week from Sunday, year-month-day |
 | 2026-11-22 | patch | SEC-2: on Linux and the BSDs, an attachment of a kind the desktop doesn't know by name, or that it takes for another kind, is refused and can be saved; Markdown, keys, certificates and signatures are asked about first |
+| 2026-11-21 | patch | Composer: a selected picture is sized by any of its four corners; Escape while one is held puts it back; one sized from a left corner keeps its place in the text and grows to the right on release |
+| 2026-11-21 | minor | #1818: Folder pane: an Exchange server account's online archive under a heading of its own after the mailbox, Loading… or needs a connection until its folders come, with Refresh and Hide Online Archive; a read that failed says so and waits for Refresh, and without a password it says to Send/Receive the mailbox |
+| 2026-11-21 | minor | #1797: Spelling dialog (F7), Subject checking, File › Options › Spelling, and Ignore All / Add to Dictionary |
 | 2026-11-20 | minor | #1739: Reading pane: after a click in the message the keyboard scrolls it |
+| 2026-11-19 | patch | #1280: Composer: a picture file let go over a message in HTML goes into its text at the caret, in a window of its own as in the reading pane; one the text can't take, and any other file, is attached |
 | 2026-11-19 | minor | File › Options › General › Accent: a fifth swatch, Custom color, with a picker and a hex field; a custom colour is fitted to the theme so the contrast rules hold in the light and both greys of the dark theme, and in high contrast (#1737) |
 | 2026-11-19 | minor | #1657: Message list: a darker line between rows, unread senders in the accent color, a row with nothing to preview centred, and View › Shade Alternate Rows |
 | 2026-11-19 | minor | #1514: Folder pane: folders and the Favorites kept in MailCraft are dragged into the owner's order, or moved with Move Up and Move Down |
 | 2026-11-19 | minor | #1310: Composer: a selected picture is sized by its corner or by its width or height in the Picture size strip |
 | 2026-11-18 | minor | #954: local composer spelling on Windows and macOS. Grammar and other platforms remain pending |
+| 2026-11-16 | minor | Slovenian as a preview language: Slovenščina (predogled) in File › Options, a 24-hour clock, Monday first, day.month.year |
+| 2026-11-16 | minor | #1203: Classic Light beside Light, Dark and follow-the-system |
 | 2026-11-16 | minor | #544: The tray’s top-left red badge follows unread Inbox mail in the owner’s own server accounts, clears after the last unread Inbox message is read or removed, and works independently of desktop alerts |
 | 2026-11-16 | minor | Move Items, Copy Items and the Move to Folder and Copy to Folder menus: the folders of every account, the one in view's first and the others' under their names, not only that account's |
 | 2026-11-16 | minor | #1544: a React button beside Forward in the reading pane opens six emoji; one click sends it to the sender as a short mail (greyed for automated mail too) |
 | 2026-11-16 | patch | #1511: changing the message list's arrangement scrolls the list to the selected message and centres it |
 | 2026-11-16 | minor | Czech as a preview language (Čeština (náhled)). |
+| 2026-11-15 | minor | #921: Compact formatting rows and clearer Clipboard and Include controls in Classic Message, with matching gutters in the pop-out composer. |
 | 2026-11-15 | minor | #1493: Composer: the font menu lists every family installed on this computer, searchable, after the six MailCraft has fallbacks for |
 | 2026-11-15 | minor | Selecting an attachment opens the Attachments ribbon. Available previews keep the message header above them, and other files leave the message visible. Show Message is enabled only while a preview or its confirmation hides the body. |
 | 2026-11-15 | minor | #1357: Polish as a preview language (Polski (wersja zapoznawcza)). |

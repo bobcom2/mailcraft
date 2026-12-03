@@ -86,6 +86,8 @@ fn a_search_under_a_small_budget_finds_every_match_and_stays_within_it() {
         let m = mb.message_mut(id).unwrap();
         if m.body.text.len() > INLINE_MAX {
             m.body.text.push_str("A word: zymurgy.\n");
+            // (Its HTML, when it has some, is what is shown and searched.)
+            m.body.html = m.body.html.take().map(|h| h.replace("</body>", "<p>A word: zymurgy.</p></body>"));
             with_word += 1;
         }
     }
@@ -110,6 +112,141 @@ fn a_search_under_a_small_budget_finds_every_match_and_stays_within_it() {
     s.search_time = Duration::MAX;
     s.view.search = "zymurgy  ".into();
     assert_eq!(s.rows().len(), 16);
+}
+
+/// Bodies kept on disk that a search had no time to bring in are counted as not searched, once
+/// each, never taken for no match (eighth review); one matched as it is let go of again is worked
+/// out within the search's budget, and with none left is counted too.
+#[test]
+fn a_search_counts_the_bodies_on_disk_it_didnt_read_once_each() {
+    use mailcraft_model::shown::remembered;
+    let tmp = Temp::new("search-unread");
+    let path = tmp.file();
+    let mut mb = mailbox(24);
+    let ids: Vec<Id> = mb.messages.keys().copied().collect();
+    for id in ids {
+        let m = mb.message_mut(id).unwrap();
+        if m.body.text.len() > INLINE_MAX {
+            m.body.text.push_str("A word: zymurgy.\n");
+            m.body.html = m.body.html.take().map(|h| h.replace("</body>", "<p>A word: zymurgy.</p></body>"));
+        }
+    }
+    save(&path, &mb).unwrap();
+    clear_cache();
+    let mut s = session_without_bodies(&path);
+    let largest = mb.messages.values().map(|m| body_outside(m)).max().unwrap();
+    s.loaded_budget = largest;
+    let on_disk = |s: &Session| {
+        let in_view = crate::list::in_view(s);
+        s.mailbox.messages.values().filter(|m| in_view(m) && m.body_is_kept()).count()
+    };
+    let kept = on_disk(&s);
+    assert!(kept >= 16, "{kept}");
+    // No time to bring any in: each is counted, once.
+    s.search_time = Duration::ZERO;
+    s.view.search = "zymurgy".into();
+    assert_eq!((s.rows().len(), s.unsearched), (0, kept));
+    // Time, but no work: brought in and let go of again, each with HTML is left unread.
+    s.search_time = Duration::from_secs(3600);
+    s.search_work = 0;
+    s.view.search = "zymurgy ".into();
+    let before = remembered::worked();
+    let found = s.rows().len();
+    assert_eq!(remembered::worked(), before, "no body worked out");
+    let with_html = mb.messages.values().filter(|m| m.body.text.contains("zymurgy") && m.body.html.is_some()).count();
+    // (Those another test read already are remembered, and found for nothing.)
+    assert!(found >= 16 - with_html, "{found} found");
+    // A list built without bringing anything in (a question put to the owner) has what this search
+    // found of the bodies it let go of again.
+    assert_eq!(crate::list::rows(&s).len(), found);
+    // Of another search (or the mailbox changed: `list_state`), it has none of them.
+    s.view.search = "xylophone".into();
+    assert_eq!(crate::list::rows(&s).len(), 0);
+    let in_view = {
+        let in_view = crate::list::in_view(&s);
+        s.mailbox.messages.values().filter(|m| in_view(m)).count()
+    };
+    assert!(found + s.unsearched >= 16 && found + s.unsearched <= in_view, "{found} found, {} left of {in_view}", s.unsearched);
+}
+
+/// A mailbox at `path` with two letters from Zoe that say "quixotic": rule "Keep" files those
+/// that say it, rule "Bin" deletes the rest of Zoe's. With no time to read, the second one's rules
+/// wait; saved and opened again (as after a restart, or after a crash, from the last save) with
+/// its body on disk (bodies of their own, `tag`: what was read is remembered across the
+/// program). Returns the session, its account, Archive and the one that waits.
+fn rules_waiting_reopened(path: &Path, tag: &str) -> (Session, Id, Id, Id) {
+    use mailcraft_model::sync::{FolderDelta, SyncResult};
+    use mailcraft_model::{Address, Body, FolderKind};
+    let mut s = Session::empty();
+    let a = s.run("account.add", &json!({"email": "ada@mail.example", "incoming": {"host": "imap.mail.example"}})).unwrap()["id"].as_u64().unwrap();
+    let first = FolderDelta { remote: "INBOX".into(), kind: FolderKind::Inbox, uid_validity: 7, uid_seen: 1, complete: true, ..Default::default() };
+    crate::cmd::account::apply_sync(&mut s, SyncResult { account: a, folders: vec![first], ..Default::default() }).unwrap();
+    let archive = s.mailbox.folder_of_kind(a, FolderKind::Archive).unwrap();
+    let keep = json!({"name": "Keep", "conditions": [{"type": "bodyContains", "value": "quixotic"}], "actions": [{"type": "moveTo", "value": archive}], "stop": true});
+    s.run("rules.add", &keep).unwrap();
+    let bin = json!({"name": "Bin", "conditions": [{"type": "fromContains", "value": "zoe"}], "exceptions": [{"type": "bodyContains", "value": "quixotic"}], "actions": [{"type": "delete"}]});
+    s.run("rules.add", &bin).unwrap();
+    (s.rule_work, s.rule_period) = (1, Duration::ZERO);
+    let new = (2..=3)
+        .map(|uid| Message {
+            uid,
+            from: Address::new("Zoe Park", "zoe@example.org"),
+            subject: format!("Letter {uid}"),
+            message_id: format!("{tag}-{uid}@example.org"),
+            body: Body { text: String::new(), html: Some(format!("<p>A quixotic plan {tag} {uid}.</p>{}", "<p>Synthetic words.</p>".repeat(200))) },
+            ..Default::default()
+        })
+        .collect();
+    let delta = FolderDelta { remote: "INBOX".into(), kind: FolderKind::Inbox, uid_validity: 7, uid_seen: 3, new, ..Default::default() };
+    crate::cmd::account::apply_sync(&mut s, SyncResult { account: a, folders: vec![delta], ..Default::default() }).unwrap();
+    let waiting: Vec<Id> = s.mailbox.messages.values().filter(|m| m.rules_waiting.is_some()).map(|m| m.id).collect();
+    let [id] = waiting[..] else { panic!("one waits: {waiting:?}") };
+    save(path, &s.mailbox).unwrap();
+    clear_cache();
+    let mut s = session_without_bodies(path);
+    (s.rule_work, s.rule_period) = (1, Duration::ZERO);
+    assert!(s.mailbox.message(id).unwrap().body_is_kept(), "its body is on disk");
+    (s, a, archive, id)
+}
+
+/// Mail whose rules waited for its body to be read, opened again with the body on disk: it is
+/// brought in for the rules, which read its words, never nothing in their place. A rule that
+/// deletes mail unless its text says something doesn't delete it for want of reading it.
+#[test]
+fn rules_that_wait_read_the_body_kept_on_disk_when_the_mailbox_is_opened_again() {
+    let tmp = Temp::new("rules-wait-reopen");
+    let (mut s, a, archive, id) = rules_waiting_reopened(&tmp.file(), "reopen-read");
+    crate::cmd::account::apply_sync(&mut s, mailcraft_model::sync::SyncResult { account: a, ..Default::default() }).unwrap();
+    let m = s.mailbox.message(id).unwrap();
+    assert_eq!((m.folder, m.rules_waiting.is_some()), (archive, false));
+    assert_eq!(s.mailbox.messages.values().filter(|m| m.folder == archive).count(), 2);
+}
+
+/// One whose body on disk can't be read: its rules wait on, at every turn, and never read the
+/// notice put in the body's place (which doesn't say "quixotic": "Bin" would delete it). It is
+/// not here whole (`Message::partly_here`) until a read succeeds.
+#[test]
+fn rules_that_wait_never_read_a_body_that_couldnt_be_read() {
+    let tmp = Temp::new("rules-wait-unread");
+    let path = tmp.file();
+    let (mut s, a, _, id) = rules_waiting_reopened(&path, "reopen-unread");
+    let inbox = s.mailbox.message(id).unwrap().folder;
+    fs::remove_dir_all(blob_dir(&path)).unwrap();
+    clear_cache();
+    for _ in 0..3 {
+        crate::cmd::account::apply_sync(&mut s, mailcraft_model::sync::SyncResult { account: a, ..Default::default() }).unwrap();
+    }
+    let m = s.mailbox.message(id).unwrap();
+    assert!(m.kept.as_deref().is_some_and(|k| k.failed), "its read failed");
+    assert_eq!((m.folder, m.rules_waiting.is_some()), (inbox, true));
+    // Nor once the notice is all its body is, with nothing left on disk to bring in.
+    let m = std::sync::Arc::make_mut(s.mailbox.messages.get_mut(&id).unwrap());
+    m.body = mailcraft_model::Body { text: crate::store_placeholder().to_string(), html: None };
+    m.kept = Some(Box::new(mailcraft_model::KeptBody { failed: true, ..Default::default() }));
+    assert!(!m.body_is_kept());
+    crate::cmd::account::apply_sync(&mut s, mailcraft_model::sync::SyncResult { account: a, ..Default::default() }).unwrap();
+    let m = s.mailbox.message(id).unwrap();
+    assert_eq!((m.folder, m.rules_waiting.is_some()), (inbox, true));
 }
 
 #[test]
@@ -358,6 +495,8 @@ fn a_result_opened_during_a_search_that_reads_bodies_does_not_search_again() {
         let m = mb.message_mut(id).unwrap();
         if m.body.text.len() > INLINE_MAX {
             m.body.text.push_str("A word: zymurgy.\n");
+            // (Its HTML, when it has some, is what is shown and searched.)
+            m.body.html = m.body.html.take().map(|h| h.replace("</body>", "<p>A word: zymurgy.</p></body>"));
         }
     }
     save(&path, &mb).unwrap();

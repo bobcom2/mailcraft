@@ -550,6 +550,18 @@ msgid "A copy can't go into this Outbox: the next Send/Receive would send it"
 msgstr "无法将副本放入此发件箱：下次发送/接收时会将其发出"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. Replace it once you have the copy; if it changes before then (mail arriving in this window, or another tab saving, counts), nothing is replaced and a fresh copy is asked for."
+msgstr "将下载它的副本。拿到副本后再替换；如果在此之前它发生变化（此窗口收到的邮件或其他标签页的保存也算），则不会替换任何内容，并会要求重新下载副本。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. The other mailbox opens in this window; the stored one stays as it is until you choose Replace the Stored Mailbox."
+msgstr "将下载它的副本。另一个邮箱会在此窗口中打开；已保存的邮箱保持不变，直到你选择“替换已保存的邮箱”。"
+
+#. interface
 #: crates/ui-egui/src/graph_switch.rs
 #, fuzzy
 msgid "A copy of the mailbox is being saved for a switch already: wait for it to finish."
@@ -794,6 +806,12 @@ msgstr "规则需要执行某项操作：一个动作或一条桌面通知。"
 #, fuzzy
 msgid "A rule this editor doesn't show; it is kept as it is."
 msgstr "此编辑器无法显示的规则；将保持原样。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A sample or an empty mailbox opened by the page's address never replaces the one kept in this browser."
+msgstr "通过页面地址打开的示例邮箱或空邮箱永远不会替换此浏览器中保存的邮箱。"
 
 #. interface
 #: crates/ui-egui/src/data_removal.rs
@@ -1816,6 +1834,12 @@ msgstr "Microsoft 页面打开期间 Android 关闭了 MailCraft，因此无法�
 #, fuzzy
 msgid "Animations"
 msgstr "动画"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Another MailCraft tab keeps the mailbox stored in this browser, or that isn't known yet: the other mailbox isn't saved here. Once this tab may, only Replace the Stored Mailbox writes it over the stored one, for good."
+msgstr "另一个 MailCraft 标签页在保管此浏览器中保存的邮箱，或者尚不确定：另一个邮箱不会保存在这里。即使此标签页可以保存后，也只有“替换已保存的邮箱”会用它永久覆盖已保存的邮箱。"
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -3998,6 +4022,11 @@ msgstr "于 {date} 完成"
 msgid "Completed."
 msgstr "已完成。"
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Confidential"
+msgstr ""
+
 #. command label, interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
@@ -4457,7 +4486,7 @@ msgid "Couldn't save the draft '{subject}' on the server: the server says {why}.
 msgstr "无法在服务器上保存草稿“{subject}”：服务器显示 {why}。"
 
 #. interface
-#: crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "Couldn't save the mailbox: {error}"
 msgstr "无法保存邮箱：{error}"
@@ -5282,6 +5311,12 @@ msgstr "下载"
 msgid "Download Exchange Messages in Full"
 msgstr "下载完整的 Exchange 邮件"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download It"
+msgstr "下载"
+
 #. command label
 #: crates/engine/src/cmd/jmap_mail.rs
 #, fuzzy
@@ -5325,6 +5360,12 @@ msgid "Download Pictures in Mail from Contacts"
 msgstr "下载来自联系人的邮件中的图片"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download a Copy First"
+msgstr "先下载副本"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "Download from contacts"
@@ -5335,6 +5376,12 @@ msgstr "从联系人邮件中下载"
 #, fuzzy
 msgid "Download in all mail"
 msgstr "下载所有邮件中的图片"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download it first to keep a copy of it as it is."
+msgstr "请先下载它，以保留一份原样的副本。"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5371,6 +5418,12 @@ msgstr "自动下载邮件中的图片"
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "下载来自我的联系人的邮件中的图片"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Download the Stored Mailbox"
+msgstr "下载已保存的邮箱"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -7516,6 +7569,18 @@ msgstr "重复方式由组织者决定。"
 msgid "How many messages each folder holds and the space they take"
 msgstr "每个文件夹包含的邮件数量及其占用空间"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Open It"
+msgstr "我已有副本：打开"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Replace It"
+msgstr "我已有副本：替换"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -8226,6 +8291,12 @@ msgid "It is kept by the server of {who}, and changes made here are not sent bac
 msgstr "它由 {who} 的服务器管理，此处的更改尚未发送回服务器，因此无法在这里合并。"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "It is left as it is: nothing is kept in this browser until you choose to replace it. Download it to keep a copy, and keep your work as a file with Open & Export."
+msgstr "它保持原样：在你选择替换它之前，此浏览器中不会保存任何内容。下载它以保留一份副本，并通过“打开和导出”将你的工作保存为文件。"
+
+#. interface
 #: crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "It is no longer on your calendar, so the answer can't be changed from here."
@@ -8591,6 +8662,12 @@ msgstr "将此规则保留在 {address} 的服务器上：无论 MailCraft 是�
 #, fuzzy
 msgid "Keep this version"
 msgstr "保留此版本"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Keep this window's mailbox in this browser in its place, from now on"
+msgstr "从现在起在此浏览器中改为保存此窗口的邮箱"
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
@@ -9752,6 +9829,11 @@ msgstr "标记为未读"
 #, fuzzy
 msgid "Mark as verified"
 msgstr "标记为已验证"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Mark the message as confidential"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeActions.kt
@@ -11710,6 +11792,36 @@ msgid "Not kept anywhere yet: use Open & Export › Save Mailbox As."
 msgstr "尚未保存到任何位置：请使用“打开和导出 › 邮箱另存为”。"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser yet: checking whether another MailCraft tab keeps the mailbox stored here. Nothing is saved until that is known; if it takes long, keep your work as a file with Open & Export."
+msgstr "尚未保存在此浏览器中：正在检查是否有另一个 MailCraft 标签页在保管这里的邮箱。确定之前不会保存任何内容；如果耗时较长，请通过“打开和导出”将工作保存为文件。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: another MailCraft tab keeps the mailbox stored here. Close that tab: this one then keeps it (or says if it changed meanwhile). Until then, keep your work as a file with Open & Export."
+msgstr "未保存在此浏览器中：另一个 MailCraft 标签页在保管这里的邮箱。关闭那个标签页后，此标签页会接手保管（如果期间有变化会告诉你）。在此之前，请通过“打开和导出”将工作保存为文件。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here couldn't be read, and is left as it is until you choose Replace the Stored Mailbox (File › Info). Keep your work as a file with Open & Export."
+msgstr "未保存在此浏览器中：这里保存的邮箱无法读取，在你选择“替换已保存的邮箱” (文件 › 信息)之前它将保持原样。请通过“打开和导出”将你的工作保存为文件。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here isn't the one in this window (another MailCraft tab saved it, or another mailbox was opened here). Reload this page to see the stored one, keep this one as a file with Open & Export, or choose Replace the Stored Mailbox (File › Info)."
+msgstr "未保存在此浏览器中：这里保存的邮箱不是此窗口中的邮箱（另一个 MailCraft 标签页保存了它，或在这里打开了另一个邮箱）。重新加载此页面可查看已保存的邮箱；也可通过“打开和导出”将此邮箱保存为文件，或选择“替换已保存的邮箱”（文件 › 信息）。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the page couldn't read its storage, so nothing is written there. Reload the page to try again, and keep your work as a file with Open & Export."
+msgstr "未保存在此浏览器中：页面无法读取其存储，因此不会向其中写入任何内容。重新加载页面以重试，并通过“打开和导出”将工作保存为文件。"
+
+#. interface
 #: crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Not looked up in the address list: {names}"
@@ -11835,6 +11947,30 @@ msgstr "其中没有任何内容：将替换此处打开的邮箱"
 msgid "Nothing is added to your mail until it has all been read."
 msgstr "全部读取完成之前，不会向您的邮件中添加任何内容。"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is kept in this browser's storage here"
+msgstr "这里不会在此浏览器的存储中保存任何内容"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while another MailCraft tab keeps the mailbox stored here. Close that tab first."
+msgstr "在另一个 MailCraft 标签页保管这里的邮箱期间，不会替换任何内容。请先关闭那个标签页。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while the page checks whether another MailCraft tab keeps the mailbox stored here. Try again in a moment."
+msgstr "在页面检查是否有另一个 MailCraft 标签页保管这里的邮箱期间，不会替换任何内容。请稍后再试。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced: this browser didn't let the page read its storage. Reload the page to try again."
+msgstr "未替换任何内容：此浏览器不允许页面读取其存储。重新加载页面以重试。"
+
 #. what a command says
 #: crates/engine/src/cmd/calendar/share.rs
 #, fuzzy
@@ -11932,6 +12068,18 @@ msgid "Nothing was done: what you were asked about has changed since. Ask again.
 msgstr "未执行任何操作：询问您的内容此后已发生变化。请重试。"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: another mailbox opened in this window since you were asked. Ask again."
+msgstr "未替换任何内容：询问之后，此窗口中打开了另一个邮箱。请重新操作。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: download the mailbox kept in this browser first, so that a copy of it is kept."
+msgstr "未替换任何内容：请先下载此浏览器中保存的邮箱，以便保留一份副本。"
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Nothing was sent to Microsoft, and your password isn't kept."
@@ -11942,6 +12090,12 @@ msgstr "没有任何内容发送给 Microsoft，并且您的密码也没有保�
 #, fuzzy
 msgid "Nothing was sent: the mailbox couldn't be saved first ({error})"
 msgstr "没有发送任何内容：无法先保存邮箱（{error}）"
+
+#. interface
+#: crates/ui-egui/src/sending.rs
+#, fuzzy
+msgid "Nothing was sent: this tab's mailbox isn't kept in this browser, so the message couldn't be marked as sending first. {why}"
+msgstr "未发送任何内容：此标签页的邮箱未保存在此浏览器中，因此无法先将邮件标记为正在发送。{why}"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt
@@ -14167,6 +14321,11 @@ msgstr "移除延迟"
 msgid "Remove this account and the mail kept for it here"
 msgstr "移除此账户以及本机保存的该账户邮件"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Remove this account from your webmail. Its mail stays with its own provider."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt
 #, fuzzy
@@ -14297,6 +14456,12 @@ msgstr "替换"
 msgid "Replace All"
 msgstr "全部替换"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace It"
+msgstr "替换"
+
 #. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
@@ -14308,6 +14473,12 @@ msgstr "替换主题文本"
 #, fuzzy
 msgid "Replace Text at Position"
 msgstr "替换指定位置的文本"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace the Stored Mailbox"
+msgstr "替换已保存的邮箱"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -15966,10 +16137,22 @@ msgid "Shapes"
 msgstr "形状"
 
 #. android, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Share"
 msgstr "分享"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"Share\n"
+"Folder"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Share Folder"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -16460,6 +16643,11 @@ msgstr "再次登录"
 #, fuzzy
 msgid "Sign In Again for Automatic Replies"
 msgstr "重新登录以使用自动回复"
+
+#. name
+#: crates/ui-egui/src/account_panel.rs
+msgid "Sign In with a Different Account"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt crates/ui-egui/src/account_setup.rs
@@ -16982,6 +17170,12 @@ msgstr "将此日历与其他日历并排显示"
 #, fuzzy
 msgid "Start"
 msgstr "开始"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Start Over and Replace It"
+msgstr "重新开始并替换"
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -18679,6 +18873,36 @@ msgid "The mailbox could not be read."
 msgstr "无法读取该邮箱。"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser changed since it was downloaded, so nothing was replaced. Download it again first."
+msgstr "此浏览器中保存的邮箱在下载后已更改，因此未替换任何内容。请先重新下载。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser couldn't be opened"
+msgstr "无法打开此浏览器中保存的邮箱"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is now this one."
+msgstr "此浏览器中保存的邮箱现在是这个。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the one in this window, for good."
+msgstr "此浏览器中保存的邮箱将被此窗口中的邮箱永久替换。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the other one as soon as it is saved, for good."
+msgstr "一旦另一个邮箱被保存，此浏览器中保存的邮箱就会被它永久替换。"
+
+#. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
 msgid "The meeting these proposals are for isn't on your calendar."
@@ -19759,10 +19983,22 @@ msgid "There is no picture on the clipboard."
 msgstr "剪贴板上没有图片。"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is no stored mailbox to download"
+msgstr "没有可下载的已保存邮箱"
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "There is no such account"
 msgstr "没有该账户"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is nothing to replace: this window's changes are kept in this browser as they come."
+msgstr "没有可替换的内容：此窗口的更改会随时保存在此浏览器中。"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -19979,6 +20215,12 @@ msgstr "无法预览此附件。"
 #, fuzzy
 msgid "This attachment is too large to preview."
 msgstr "此附件过大，无法预览。"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "This browser didn't let the page read its storage."
+msgstr "此浏览器不允许页面读取其存储。"
 
 #. what a command says
 #: crates/engine/src/sync_driver/free_busy.rs
@@ -21837,6 +22079,12 @@ msgid "What MailCraft sends, and to whom"
 msgstr "MailCraft 发送什么内容，发送给谁"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What couldn't be read is lost."
+msgstr "无法读取的内容将丢失。"
+
+#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "What happened"
@@ -21861,10 +22109,22 @@ msgid "What is bundled in this app, and under which licence"
 msgstr "此应用包含哪些内容，以及采用何种许可证"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "What is kept in this browser now, as it is"
+msgstr "此浏览器中当前保存的内容，原样"
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "What is on the system's clipboard isn't this appointment"
 msgstr "系统剪贴板上的内容不是此约会"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What is stored in this browser now, which isn't the mailbox in this window, is lost."
+msgstr "此浏览器中现在保存的、不是此窗口中邮箱的内容将会丢失。"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -24813,6 +25073,11 @@ msgstr "尚未读取此账户的收件箱"
 #, fuzzy
 msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "OpenPGP 密钥超过公钥可保存的大小上限"
+
+#. what a command says
+#: crates/engine/src/cmd/ews_mail.rs
+msgid "the account has no address list"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
@@ -27814,12 +28079,12 @@ msgid "{n} older message taken back to its headers"
 msgid_plural "{n} older messages taken back to its headers"
 msgstr[0] "{n} 封较早的邮件已退回只保留邮件头"
 
-#. interface
-#: crates/ui-egui/src/mail_view.rs
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt crates/ui-egui/src/mail_view.rs
 #, fuzzy
-msgid "{n} older message wasn't searched: its text isn't loaded yet"
-msgid_plural "{n} older messages weren't searched: their text isn't loaded yet"
-msgstr[0] "{n} 封较早的邮件未被搜索：其正文尚未加载"
+msgid "{n} older message wasn't searched: there wasn't time to read it"
+msgid_plural "{n} older messages weren't searched: there wasn't time to read them"
+msgstr[0] "{n} 封较早的邮件未被搜索：时间不够"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TasksScreen.kt

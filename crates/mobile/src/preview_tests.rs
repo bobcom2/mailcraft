@@ -60,7 +60,7 @@ fn a_body_that_cannot_be_read_leaves_the_row_with_an_empty_preview() {
 
 #[test]
 fn a_body_over_the_preview_cap_is_not_read_and_one_under_it_is() {
-    use crate::queries::MAX_PREVIEW_READ;
+    use mailcraft_engine::list::MAX_PREVIEW_READ;
     for (name, size, read) in [("under", MAX_PREVIEW_READ as usize - 1024, true), ("over", MAX_PREVIEW_READ as usize + 1, false)] {
         let dir = std::env::temp_dir().join(format!("mailcraft-mobile-preview-{}-cap-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

@@ -934,3 +934,31 @@ fn a_send_waits_for_the_saver_to_write_its_mark() {
         }
     }
 }
+
+/// A browser tab whose stored mailbox isn't kept (held, or behind another tab) sends nothing: the
+/// mark that it may have gone couldn't be kept either. Asked before anything is marked, so a
+/// retry whose messages are already marked can't slip past. Kept as usual, the same send goes.
+#[test]
+fn a_tab_that_keeps_nothing_in_the_browser_sends_nothing() {
+    use crate::opening::StoredState;
+    for (state, goes) in [(StoredState::Kept, true), (StoredState::Behind, false), (StoredState::Held, false)] {
+        let (mut app, ids, hosts, _store) = window();
+        app.services.persist = Some(Box::new(|_: &[u8]| Ok(())));
+        app.services.stored_state = Some(Box::new(move || state));
+        app.autosave = true;
+        let message = queued(&mut app, ids.imap, "Signed contract");
+        let r = app.run("ui.sync", json!({"account": ids.imap}));
+        let going = hosts.sync.lock().unwrap().pop().map(|(request, _)| request.outbox.iter().map(|m| m.id).collect::<Vec<_>>());
+        if goes {
+            assert_eq!(going, Some(vec![message]), "kept, it goes ({r:?})");
+            continue;
+        }
+        assert!(going.is_none_or(|going| !going.contains(&message)), "{state:?}: not handed to the server ({r:?})");
+        assert!(!app.session.mailbox.message(message).unwrap().sending, "{state:?}: nothing marked");
+        // Already marked (a retry): still nothing goes.
+        app.session.mailbox.message_mut(message).unwrap().sending = true;
+        let _ = app.run("ui.sync", json!({"account": ids.imap}));
+        let going = hosts.sync.lock().unwrap().pop().map(|(request, _)| request.outbox.iter().map(|m| m.id).collect::<Vec<_>>());
+        assert!(going.is_none_or(|going| !going.contains(&message)), "{state:?}: a retry goes nowhere either");
+    }
+}

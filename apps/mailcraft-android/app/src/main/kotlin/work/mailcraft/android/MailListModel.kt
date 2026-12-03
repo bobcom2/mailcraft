@@ -97,8 +97,17 @@ internal data class SplitTabItem(val code: String, val name: String, val unread:
 /** A category the owner can put on mail, with its colour as `0xRRGGBB`. */
 internal data class CategoryItem(val name: String, val color: Int)
 
-/** A window of rows as the core answers it. */
-internal data class RowsWindow(val rev: ULong, val total: Int, val offset: Int, val rows: List<InboxRow>)
+/**
+ * A window of rows as the core answers it. [unsearched]: how many messages a search didn't get to
+ * in its time (not among the rows; told to the owner, never taken for no match).
+ */
+internal data class RowsWindow(
+    val rev: ULong,
+    val total: Int,
+    val offset: Int,
+    val rows: List<InboxRow>,
+    val unsearched: Int = 0,
+)
 
 /** The rows are fetched and kept in pages of this many. */
 internal const val PAGE_SIZE = 50
@@ -112,6 +121,8 @@ internal class ListSnapshot(
     val rev: ULong,
     val total: Int,
     private val pages: Map<Int, List<InboxRow>> = emptyMap(),
+    /** How many messages the search the latest window answered didn't get to ([RowsWindow.unsearched]). */
+    val unsearched: Int = 0,
 ) {
     fun row(index: Int): InboxRow? =
         if (index < 0) null else pages[index / PAGE_SIZE]?.getOrNull(index % PAGE_SIZE)
@@ -131,8 +142,9 @@ internal class ListSnapshot(
     /** The window [window] added, when it is of this revision; one of a newer revision replaces all of this. */
     fun with(window: RowsWindow): ListSnapshot? = when {
         window.rev < rev -> null
-        window.rev > rev || window.total != total -> ListSnapshot(window.rev, window.total, pageOf(window))
-        else -> ListSnapshot(rev, total, pages + pageOf(window))
+        window.rev > rev || window.total != total ->
+            ListSnapshot(window.rev, window.total, pageOf(window), window.unsearched)
+        else -> ListSnapshot(rev, total, pages + pageOf(window), window.unsearched)
     }
 
     /** The pages held, for the tests. */
@@ -266,6 +278,21 @@ internal data class SwipeConfig(
             )
         }
     }
+}
+
+/**
+ * What a search says of the messages it didn't get to in its time, as the desktop's list says it:
+ * they aren't listed, and aren't taken for ones that don't match. Null with no search, or none left.
+ */
+internal fun unsearchedLine(texts: Texts, ui: MailListUi): String? {
+    val n = ui.snapshot.unsearched
+    // (The query the rows on screen were read for: they and this line go together.)
+    if (n <= 0 || (ui.rowsOf ?: ui.query)?.search.isNullOrBlank()) return null
+    return texts.tn(
+        n.toULong(),
+        "{n} older message wasn't searched: there wasn't time to read it",
+        "{n} older messages weren't searched: there wasn't time to read them",
+    )
 }
 
 /** The rows either side of the open message, and where it is: what a swipe in the reading view moves to. */

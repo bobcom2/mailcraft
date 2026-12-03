@@ -123,6 +123,8 @@ mod server_tests;
 #[cfg(test)]
 mod shared_window_tests;
 #[cfg(test)]
+mod shown_text_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod undo_zone_tests;

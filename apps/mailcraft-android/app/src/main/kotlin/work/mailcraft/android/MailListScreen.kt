@@ -119,6 +119,14 @@ internal fun MailListScreen(
                     modifier = Modifier.padding(horizontal = Gutter, vertical = 4.dp),
                 )
             }
+            unsearchedLine(texts, ui)?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Gutter, vertical = 4.dp),
+                )
+            }
             ListBody(context, ui, actions)
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))

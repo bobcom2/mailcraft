@@ -26,7 +26,9 @@
 //! (a box with a colour of its own that is not turned dark: any box in the light theme), the text
 //! colours the message asks for there are left as asked ([`Paper::picture`]): the colour under
 //! the picture is only the sender's fallback, and judging text against it would darken white text
-//! over a dark picture. Where the picture is dimmed (the dark theme, with the colour turned dark
+//! over a dark picture. Each letter there has a thin edge in black or white instead, whichever
+//! stands further from it ([`halo`]), so that no picture hides it: white text on a white picture
+//! is read, by the owner as by everyone else. Where the picture is dimmed (the dark theme, with the colour turned dark
 //! as it is) or veiled (a box with no colour), the text is checked against that colour or the
 //! paper as before ([`super::backdrop`]).
 
@@ -59,6 +61,12 @@ pub fn luminance(c: Color32) -> f32 {
         if v <= 0.040_45 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
     };
     0.2126 * channel(c.r()) + 0.7152 * channel(c.g()) + 0.0722 * channel(c.b())
+}
+
+/// The edge round text over a picture whose colours aren't looked at: black or white, whichever
+/// stands further from `ink`.
+pub fn halo(ink: Color32) -> Color32 {
+    if contrast(ink, Color32::BLACK) >= contrast(ink, Color32::WHITE) { Color32::BLACK } else { Color32::WHITE }
 }
 
 /// The contrast ratio of two opaque colours, 1 (the same) to 21 (black on white).

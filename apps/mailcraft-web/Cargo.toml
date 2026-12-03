@@ -39,6 +39,8 @@ js-sys = "0.3"
 web-sys = { version = "0.3", features = [
     "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location",
     "CssStyleDeclaration", "Storage", "Navigator",
+    # The question before leaving the page with changes not kept (src/web.rs).
+    "Event", "BeforeUnloadEvent", "StorageEvent",
     # `fetch`, for JMAP (src/fetch.rs).
     "Headers", "RequestInit", "RequestMode", "RequestCredentials", "RequestCache", "RequestRedirect", "ReferrerPolicy", "Response", "ResponseType",
     "ReadableStream", "ReadableStreamDefaultReader", "ReadableStreamReadResult", "AbortController", "AbortSignal", "DomException",

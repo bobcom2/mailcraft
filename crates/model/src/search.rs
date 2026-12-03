@@ -1034,42 +1034,82 @@ impl Query {
     /// [`Query::matches_in`], with what `known` says of a term (whether `m` has what term `i` asks
     /// for, before its `-`; a word index's answer) in place of looking at `m`; `None`: look.
     pub fn matches_with(&self, m: &Message, offset: impl Fn(Timestamp) -> i32, known: impl Fn(usize) -> Option<bool>) -> bool {
+        self.matches_within(m, offset, known, || Some(m.shown_text())).unwrap_or(false)
+    }
+
+    /// [`Query::matches_with`], the text the reading pane shows of `m` given by `body` (asked for
+    /// only when the rest of `m` doesn't settle it); `None` from `body`: not read (it costs more
+    /// than a search may spend, `Message::shown_within`). `None`: whether `m` matches turns on
+    /// the words of its body, which weren't read.
+    pub fn matches_within<'m>(
+        &self,
+        m: &'m Message,
+        offset: impl Fn(Timestamp) -> i32,
+        known: impl Fn(usize) -> Option<bool>,
+        body: impl FnOnce() -> Option<std::borrow::Cow<'m, str>>,
+    ) -> Option<bool> {
+        let first = self.decide(m, &offset, &known, None);
+        if first.is_some() {
+            return first;
+        }
+        let text = body()?;
+        self.decide(m, &offset, &known, Some(&text))
+    }
+
+    /// Whether `m` matches every term, its body's shown text being `body` (`None`: not read; a
+    /// term that turns on it is not known, and neither is the answer, unless another term fails).
+    fn decide(&self, m: &Message, offset: &impl Fn(Timestamp) -> i32, known: &impl Fn(usize) -> Option<bool>, body: Option<&str>) -> Option<bool> {
         let local = |at: Timestamp| DateTime::from_timestamp(at, offset(at)).date;
         let day = || local(m.date);
         // When it came in; a message that doesn't say is taken to have come in when it was sent.
         let received = || local(if m.received != 0 { m.received } else { m.date });
         // A date that needs the day the search is made on finds nothing without it, `-` or not.
         if self.needs_day() {
-            return false;
+            return Some(false);
         }
-        self.terms.iter().enumerate().all(|(i, t)| {
-            let hit = known(i).unwrap_or_else(|| match &t.kind {
-                Kind::Words { fields, words, .. } => {
-                    words::texts(m, &m.body.text, |field, text| field & fields != 0 && words::starts_in(text, words))
-                }
-                Kind::Address { fields, address, .. } => {
-                    let is = |a: &crate::Address| address_key(&a.email) == *address;
-                    (fields & FROM != 0 && is(&m.from)) || (fields & TO != 0 && m.to.iter().any(is)) || (fields & CC != 0 && m.cc.iter().any(is))
-                }
-                Kind::Category(x) => m.categories.iter().any(|c| contains_ci(c, x)),
-                Kind::Gmail(c) => m.gmail_category == Some(*c),
-                Kind::Label(x) => {
-                    let x = x.trim_matches(|c: char| c == '"' || c.is_whitespace());
-                    !x.is_empty() && m.gmail_labels.iter().any(|l| contains_ci(crate::gmail::label_name(l), x))
-                }
-                Kind::HasAttachment => m.has_attachments(),
-                Kind::Unread => !m.read,
-                Kind::Read => m.read,
-                Kind::Flagged => m.flag == FlagStatus::Flagged,
-                Kind::Importance(i) => m.importance == *i,
-                Kind::Before(d) => day() < *d,
-                Kind::After(d) => day() > *d,
-                Kind::On(d) => day() == *d,
-                Kind::Received(first, last) => (*first, *last).contains(&received()),
-                Kind::Dated(_) | Kind::Never => false,
-            });
-            hit != t.negate
-        })
+        let mut unknown = false;
+        for (i, t) in self.terms.iter().enumerate() {
+            let hit = match known(i) {
+                Some(hit) => Some(hit),
+                None => match &t.kind {
+                    Kind::Words { fields, words, .. } => {
+                        // Every other part first: the body's text is read only when they don't have it.
+                        let elsewhere = words::texts(m, "", |field, text| field & fields != 0 && words::starts_in(text, words));
+                        if elsewhere || fields & BODY == 0 { Some(elsewhere) } else { body.map(|body| words::starts_in(body, words)) }
+                    }
+                    other => Some(match other {
+                        Kind::Address { fields, address, .. } => {
+                            let is = |a: &crate::Address| address_key(&a.email) == *address;
+                            (fields & FROM != 0 && is(&m.from))
+                                || (fields & TO != 0 && m.to.iter().any(is))
+                                || (fields & CC != 0 && m.cc.iter().any(is))
+                        }
+                        Kind::Category(x) => m.categories.iter().any(|c| contains_ci(c, x)),
+                        Kind::Gmail(c) => m.gmail_category == Some(*c),
+                        Kind::Label(x) => {
+                            let x = x.trim_matches(|c: char| c == '"' || c.is_whitespace());
+                            !x.is_empty() && m.gmail_labels.iter().any(|l| contains_ci(crate::gmail::label_name(l), x))
+                        }
+                        Kind::HasAttachment => m.has_attachments(),
+                        Kind::Unread => !m.read,
+                        Kind::Read => m.read,
+                        Kind::Flagged => m.flag == FlagStatus::Flagged,
+                        Kind::Importance(i) => m.importance == *i,
+                        Kind::Before(d) => day() < *d,
+                        Kind::After(d) => day() > *d,
+                        Kind::On(d) => day() == *d,
+                        Kind::Received(first, last) => (*first, *last).contains(&received()),
+                        Kind::Words { .. } | Kind::Dated(_) | Kind::Never => false,
+                    }),
+                },
+            };
+            match hit {
+                Some(hit) if hit == t.negate => return Some(false),
+                Some(_) => {}
+                None => unknown = true,
+            }
+        }
+        (!unknown).then_some(true)
     }
 }
 

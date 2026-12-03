@@ -1697,3 +1697,106 @@ fn a_span_that_lost_its_link_to_the_allowance_is_not_a_bare_link() {
     assert!(spans.iter().any(|s| s.link.is_none()));
     assert!(spans.iter().all(|s| s.link.is_some() || !s.bare));
 }
+
+/// The composer's table read (a paste into the body, a draft's own marked tables) keeps hidden
+/// what the reading pane hides: a row group's tag inside a cell's hidden element doesn't end the
+/// row there, and so doesn't close the element and let what follows it show.
+#[test]
+fn a_row_group_tag_in_a_cells_hidden_element_leaves_it_hidden_in_the_composers_table_read() {
+    fn own(link: &str) -> Option<String> {
+        Some(link.to_string())
+    }
+    for tag in ["</tbody>", "<tbody>", "</thead>", "<thead>", "</tfoot>", "<tfoot>"] {
+        for hide in ["<div hidden>", "<div style=\"display:none\">", "<span hidden>"] {
+            let close = if hide.starts_with("<span") { "</span>" } else { "</div>" };
+            let body = format!("<tr><td>shown {hide}{tag}SECRET{close} after</td></tr>");
+            let pane = all_text(&parse_text(&format!("<table>{body}</table>")));
+            assert!(!pane.contains("SECRET"), "the reading pane hides it: {tag} {hide}");
+            let pasted = all_text(&parse_text_with_tables(&format!("<table>{body}</table>"), None));
+            assert!(!pasted.contains("SECRET"), "a paste shows it: {tag} {hide}: {pasted:?}");
+            let draft = all_text(&parse_text_with_tables(&format!("<table data-mailcraft-grid=\"1\">{body}</table>"), Some(own)));
+            assert!(!draft.contains("SECRET"), "a draft shows it: {tag} {hide}: {draft:?}");
+        }
+    }
+}
+
+/// Inputs a review found where the composer's own way of ending rows changed what is shown:
+/// sizes inherited from a row closed early, CSS table parts read against the table instead of
+/// the cell, rows padded up to the cap before a hidden one, a hidden link's address and a hidden
+/// list marker that come along with visible words, and the same word hidden in one table and
+/// shown in another the other way round. `SECRET` is only ever where the pane hides it: nothing
+/// of it may reach what the composer gets, its links and markers included.
+#[test]
+fn the_composers_table_read_holds_nothing_the_pane_hides_where_its_rows_end_otherwise() {
+    fn own(link: &str) -> Option<String> {
+        Some(link.to_string())
+    }
+    let mut inputs = vec![
+        "<table><tr style=\"font-size:10px\"><td></tbody><span style=\"font-size:20%\">SECRET</span></td></tr></table>".to_string(),
+        "<table><tr><td></tbody><div hidden style=\"display:table-row\"><div style=\"display:table-row\">SECRET</div></div></table>".to_string(),
+        format!("<table>{}<tr hidden><td>SECRET</td></tr></table>", "<tr><td rowspan=\"200\">x</td></tr></tbody>".repeat(5)),
+        "<table><tr><td><div hidden></tbody><a href=\"https://example.org/SECRET\"></td>visible</a></tr></table>".to_string(),
+        "<table><tr><td><div hidden></tbody><p style=\"mso-list:l0 level1 lfo1\"><span style=\"mso-list:Ignore\">SECRET.</span></td>visible</p></tr></table>".to_string(),
+        "<table><tr><td><div hidden></tbody><a href=\"https://example.org/SECRET\">alpha</a></div></td></tr></table><table style=\"font-size:0\"><tr style=\"font-size:16px\"><td></tbody><a href=\"https://example.org/visible\">alpha</a></td></tr></table>".to_string(),
+    ];
+    inputs.push("<table><tr><td><div hidden></tbody><table background=\"cid:SECRET\" bgcolor=\"#5EC8E7\"><tr><td></td></tr></table></div></td></tr></table><p>visible</p>".to_string());
+    inputs.extend(inputs.clone().iter().map(|html| html.replace("<table", "<table data-mailcraft-grid=\"1\"")));
+    for html in &inputs {
+        for (read, name) in [(parse_text_with_tables(html, None), "a paste"), (parse_text_with_tables(html, Some(own)), "a draft")] {
+            assert!(!format!("{read:?}").contains("SECRET"), "{name} of {html} holds what the pane hides: {read:?}");
+            // (#5EC8E7, a colour only ever hidden here.)
+            assert!(!format!("{read:?}").contains("94, 200, 231"), "{name} of {html} holds a hidden colour: {read:?}");
+        }
+    }
+    // A spreadsheet's table, with nothing hidden in it, keeps its grid.
+    let sheet = "<table><tbody><tr><td>a</td><td></td></tr><tr><td></td><td>b</td></tr></tbody></table>";
+    let kept = parse_text_with_tables(sheet, None);
+    assert!(
+        matches!(&kept.first().map(|b| &b.kind), Some(BlockKind::Table(t)) if t.compose_grid && t.rows.len() == 2 && t.rows.iter().all(|r| r.cells.len() == 2)),
+        "{kept:?}"
+    );
+}
+
+/// Whether `word` is written anywhere in `blocks`: their text, link addresses, list markers,
+/// picture addresses, in the form `{:?}` gives them.
+fn holds(blocks: &[Block], word: &str) -> bool {
+    format!("{blocks:?}").contains(word)
+}
+
+/// A spreadsheet copied from a spreadsheet program, with its head, style sheet, conditional
+/// comments and the white space between its cells, keeps its grid: it shows nothing the reading
+/// pane leaves out. (So does one with a hidden empty row to line up its columns:
+/// `grid_guard_tests.rs`.)
+#[test]
+fn a_spreadsheet_with_its_head_and_style_sheet_keeps_its_grid() {
+    let html = "<html xmlns:o=\"urn:schemas-microsoft-com:office:office\">\r\n<head>\r\n<meta name=ProgId content=Excel.Sheet>\r\n<style>\r\n<!--table\r\n\t{mso-displayed-decimal-separator:\"\\.\";}\r\n.xl65\r\n\t{mso-number-format:\"0\\.00\";text-align:right;}\r\n-->\r\n</style>\r\n</head>\r\n<body>\r\n<!--StartFragment-->\r\n<table border=0 cellpadding=0 cellspacing=0 width=192 style='border-collapse:collapse;width:144pt'>\r\n <col width=64 span=3 style='width:48pt'>\r\n <tr height=20 style='height:15.0pt'>\r\n  <td height=20 width=64 style='height:15.0pt;width:48pt'>Part</td>\r\n  <td width=64 style='width:48pt'></td>\r\n  <td class=xl65 width=64 style='width:48pt'>12.30</td>\r\n </tr>\r\n <tr height=20 style='height:15.0pt'>\r\n  <td height=20 style='height:15.0pt'></td>\r\n  <td bgcolor=\"#FFFF00\">b</td>\r\n  <td></td>\r\n </tr>\r\n\r\n</table>\r\n<!--EndFragment-->\r\n</body>\r\n</html>";
+    let kept = parse_text_with_tables(html, None);
+    let grid = kept.iter().find_map(|b| match &b.kind {
+        BlockKind::Table(t) => Some(t),
+        _ => None,
+    });
+    assert!(grid.is_some_and(|t| t.compose_grid && t.rows.len() >= 2 && t.rows.iter().take(2).all(|r| r.cells.len() == 3)), "{kept:?}");
+}
+
+proptest::proptest! {
+    /// Nothing of `secretword` that the reading pane's read leaves out reaches the composer's
+    /// table reads (as text or in a link's address), whatever the tables, row groups, sizes, CSS
+    /// table parts, borders, alignment, backgrounds and hidden elements around it: checked in all
+    /// that the read gives.
+    #[test]
+    fn what_the_reading_pane_leaves_out_never_reaches_the_composers_table_read(
+        s in "(<(/)?(table|tr|td|th|tbody|thead|tfoot|caption|colgroup|col|template|div|span|b|p|a|ul|li|font)( (hidden|style=\"display:none\"|style=\"font-size:0\"|style=\"font-size:10px\"|style=\"font-size:20%\"|style=\"font-size:16px\"|style=\"display:table-row\"|style=\"display:table-cell\"|style=\"mso-list:l0 level1 lfo1\"|style=\"mso-list:Ignore\"|style=\"text-align:right;margin-left:40px\"|style=\"border:1px solid #123456\"|href=\"https://example.org/secretword\"|bgcolor=\"#123456\"|rowspan=\"0\"|rowspan=\"3\"|rowspan=\"200\"|colspan=\"9\"|data-mailcraft-grid=\"1\"))*>|(alpha|secretword|markword\\.) ){0,64}"
+    ) {
+        fn own(link: &str) -> Option<String> {
+            Some(link.to_string())
+        }
+        for (read, pane, name) in [
+            (parse_text_with_tables(&s, None), parse_text(&s), "a paste"),
+            (parse_text_with_tables(&s, Some(own)), parse_text_own(&s, own), "a draft"),
+        ] {
+            if !holds(&pane, "secretword") {
+                proptest::prop_assert!(!holds(&read, "secretword"), "{} holds what the pane leaves out: {:?}", name, read);
+            }
+        }
+    }
+}

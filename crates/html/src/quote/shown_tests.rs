@@ -382,8 +382,8 @@ fn a_template_in_svg_or_in_what_is_hidden_hides_nothing_after_it() {
 }
 
 /// A picture's tooltip (`title`) is not carried, nor the alt text of a picture the pane draws
-/// (one in the message), in the HTML or the plain text; a picture on the web, which the pane shows as its
-/// alt text until it is downloaded, keeps it there.
+/// (one in the message), in the HTML or the plain text; nor, in the plain text, that of a picture
+/// on the web, which the pane draws once it comes (GHSA-xh67-66vf-wmp6).
 #[test]
 fn tooltips_and_the_alt_text_of_drawn_pictures_are_not_quoted() {
     let html =
@@ -391,7 +391,7 @@ fn tooltips_and_the_alt_text_of_drawn_pictures_are_not_quoted() {
     let out = quotable(html);
     assert!(!out.contains("title") && !out.contains("TIP"), "{out}");
     assert!(!out.contains("LOGO"), "{out}");
-    assert_eq!(caps(&quote_to_text(&out)), "AWEB");
+    assert_eq!(caps(&quote_to_text(&out)), "A");
     let carried = quotable_with_pictures(
         &format!("<img src=\"data:image/png;base64,{}\" alt=\"CHART\">", crate::data_tests::b64(&crate::data_tests::PNG)),
         &mut |_, _| Some("p@example.org".into()),

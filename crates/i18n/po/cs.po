@@ -550,6 +550,18 @@ msgid "A copy can't go into this Outbox: the next Send/Receive would send it"
 msgstr "Kopie nemůže jít do této složky Pošta k odeslání: další Odeslat/přijmout by ji odeslalo"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. Replace it once you have the copy; if it changes before then (mail arriving in this window, or another tab saving, counts), nothing is replaced and a fresh copy is asked for."
+msgstr "Stáhne se jeho kopie. Nahraďte ji, jakmile kopii máte; změní-li se dříve (počítá se i pošta přicházející do tohoto okna nebo ukládání jiné karty), nic se nenahradí a vyžádá se nová kopie."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A copy of it is downloaded. The other mailbox opens in this window; the stored one stays as it is until you choose Replace the Stored Mailbox."
+msgstr "Stáhne se jeho kopie. Druhá schránka se otevře v tomto okně; uložená zůstane, jak je, dokud nezvolíte Nahradit uloženou schránku."
+
+#. interface
 #: crates/ui-egui/src/graph_switch.rs
 #, fuzzy
 msgid "A copy of the mailbox is being saved for a switch already: wait for it to finish."
@@ -794,6 +806,12 @@ msgstr "Pravidlo musí něco dělat: akci, nebo upozornění na ploše."
 #, fuzzy
 msgid "A rule this editor doesn't show; it is kept as it is."
 msgstr "Pravidlo, které tento editor nezobrazuje; ponechá se beze změny."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "A sample or an empty mailbox opened by the page's address never replaces the one kept in this browser."
+msgstr "Ukázková nebo prázdná poštovní schránka otevřená adresou stránky nikdy nenahradí tu, která je uložená v tomto prohlížeči."
 
 #. interface
 #: crates/ui-egui/src/data_removal.rs
@@ -1820,6 +1838,12 @@ msgstr "Android ukončil MailCraft, když byla otevřená stránka Microsoftu, t
 #, fuzzy
 msgid "Animations"
 msgstr "Animace"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Another MailCraft tab keeps the mailbox stored in this browser, or that isn't known yet: the other mailbox isn't saved here. Once this tab may, only Replace the Stored Mailbox writes it over the stored one, for good."
+msgstr "Poštovní schránku uloženou v tomto prohlížeči spravuje jiná karta MailCraftu, nebo se to zatím neví: druhá schránka se sem neukládá. Jakmile to této kartě bude dovoleno, přepíše jí uloženou schránku natrvalo jen Nahradit uloženou schránku."
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -4004,6 +4028,11 @@ msgstr "Dokončeno {date}"
 msgid "Completed."
 msgstr "Dokončeno."
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Confidential"
+msgstr ""
+
 #. command label, interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
@@ -4463,7 +4492,7 @@ msgid "Couldn't save the draft '{subject}' on the server: the server says {why}.
 msgstr "Koncept ‚{subject}‘ se nepodařilo uložit na serveru: server hlásí {why}."
 
 #. interface
-#: crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "Couldn't save the mailbox: {error}"
 msgstr "Poštovní schránku se nepodařilo uložit: {error}"
@@ -5289,6 +5318,12 @@ msgstr "Stahování"
 msgid "Download Exchange Messages in Full"
 msgstr "Stahovat zprávy Exchange celé"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download It"
+msgstr "Stáhnout ji"
+
 #. command label
 #: crates/engine/src/cmd/jmap_mail.rs
 #, fuzzy
@@ -5332,6 +5367,12 @@ msgid "Download Pictures in Mail from Contacts"
 msgstr "Stahovat obrázky ve zprávách od kontaktů"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download a Copy First"
+msgstr "Nejdřív stáhnout kopii"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "Download from contacts"
@@ -5342,6 +5383,12 @@ msgstr "Stahovat od kontaktů"
 #, fuzzy
 msgid "Download in all mail"
 msgstr "Stahovat ve veškeré poště"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Download it first to keep a copy of it as it is."
+msgstr "Nejdřív si ji stáhněte, abyste měli kopii v současném stavu."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5378,6 +5425,12 @@ msgstr "Stahovat obrázky v poště automaticky"
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "Stahovat obrázky ve zprávách od lidí v mých kontaktech"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs
+#, fuzzy
+msgid "Download the Stored Mailbox"
+msgstr "Stáhnout uloženou poštovní schránku"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -7549,6 +7602,18 @@ msgstr "Jak se opakuje, určuje organizátor."
 msgid "How many messages each folder holds and the space they take"
 msgstr "Kolik zpráv obsahuje každá složka a kolik místa zabírají"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Open It"
+msgstr "Kopii mám: otevřít"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "I Have the Copy: Replace It"
+msgstr "Kopii mám: nahradit"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -8261,6 +8326,12 @@ msgid "It is kept by the server of {who}, and changes made here are not sent bac
 msgstr "Uchovává ho server účtu {who} a změny provedené zde se zatím neodesílají zpět, takže ho zde nelze sloučit."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "It is left as it is: nothing is kept in this browser until you choose to replace it. Download it to keep a copy, and keep your work as a file with Open & Export."
+msgstr "Zůstává tak, jak je: v tomto prohlížeči se nic neukládá, dokud se nerozhodnete ji nahradit. Stáhněte si ji, abyste měli kopii, a svou práci uložte jako soubor přes Otevřít a exportovat."
+
+#. interface
 #: crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "It is no longer on your calendar, so the answer can't be changed from here."
@@ -8628,6 +8699,12 @@ msgstr "Uchovávat toto pravidlo na serveru účtu {address}: pak tam poběží,
 #, fuzzy
 msgid "Keep this version"
 msgstr "Ponechat tuto verzi"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Keep this window's mailbox in this browser in its place, from now on"
+msgstr "Od teď uchovávat v tomto prohlížeči místo ní poštovní schránku tohoto okna"
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
@@ -9791,6 +9868,11 @@ msgstr "Označit jako nepřečtené"
 #, fuzzy
 msgid "Mark as verified"
 msgstr "Označit jako ověřený"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Mark the message as confidential"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeActions.kt
@@ -11755,6 +11837,36 @@ msgid "Not kept anywhere yet: use Open & Export › Save Mailbox As."
 msgstr "Zatím se nikde neuchovává: použijte Otevřít a exportovat › Uložit poštovní schránku jako."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser yet: checking whether another MailCraft tab keeps the mailbox stored here. Nothing is saved until that is known; if it takes long, keep your work as a file with Open & Export."
+msgstr "Zatím neuloženo v tomto prohlížeči: ověřuje se, zda zdejší uloženou poštovní schránku nespravuje jiná karta MailCraftu. Dokud se to neví, nic se neukládá; trvá-li to dlouho, uložte si práci jako soubor přes Otevřít a exportovat."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: another MailCraft tab keeps the mailbox stored here. Close that tab: this one then keeps it (or says if it changed meanwhile). Until then, keep your work as a file with Open & Export."
+msgstr "Neuloženo v tomto prohlížeči: zdejší uloženou poštovní schránku spravuje jiná karta MailCraftu. Zavřete tu kartu: tato ji pak převezme (nebo oznámí, že se mezitím změnila). Do té doby si práci uložte jako soubor přes Otevřít a exportovat."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here couldn't be read, and is left as it is until you choose Replace the Stored Mailbox (File › Info). Keep your work as a file with Open & Export."
+msgstr "Neuloženo v tomto prohlížeči: zdejší uloženou poštovní schránku nešlo přečíst a zůstává tak, jak je, dokud nezvolíte Nahradit uloženou poštovní schránku (Soubor › Informace). Svou práci uložte jako soubor přes Otevřít a exportovat."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the mailbox stored here isn't the one in this window (another MailCraft tab saved it, or another mailbox was opened here). Reload this page to see the stored one, keep this one as a file with Open & Export, or choose Replace the Stored Mailbox (File › Info)."
+msgstr "Neuloženo v tomto prohlížeči: zdejší uložená poštovní schránka není ta v tomto okně (uložila ji jiná karta MailCraftu, nebo zde byla otevřena jiná schránka). Načtěte stránku znovu a uvidíte tu uloženou, tuto si uložte jako soubor přes Otevřít a exportovat, nebo zvolte Nahradit uloženou schránku (Soubor › Informace)."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Not kept in this browser: the page couldn't read its storage, so nothing is written there. Reload the page to try again, and keep your work as a file with Open & Export."
+msgstr "Neuloženo v tomto prohlížeči: stránka nemohla přečíst své úložiště, takže se do něj nic nezapisuje. Načtěte stránku znovu a zkuste to znovu, a práci si uložte jako soubor přes Otevřít a exportovat."
+
+#. interface
 #: crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Not looked up in the address list: {names}"
@@ -11880,6 +11992,30 @@ msgstr "Nic v ní není: nahradí to, co je zde otevřeno"
 msgid "Nothing is added to your mail until it has all been read."
 msgstr "Do vaší pošty se nic nepřidá, dokud se vše nepřečte."
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is kept in this browser's storage here"
+msgstr "Zde se v úložišti tohoto prohlížeče nic neuchovává"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while another MailCraft tab keeps the mailbox stored here. Close that tab first."
+msgstr "Nic se nenahradí, dokud zdejší uloženou poštovní schránku spravuje jiná karta MailCraftu. Nejdřív tu kartu zavřete."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced while the page checks whether another MailCraft tab keeps the mailbox stored here. Try again in a moment."
+msgstr "Nic se nenahradí, dokud stránka ověřuje, zda zdejší uloženou poštovní schránku nespravuje jiná karta MailCraftu. Zkuste to za chvíli znovu."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing is replaced: this browser didn't let the page read its storage. Reload the page to try again."
+msgstr "Nic se nenahradilo: tento prohlížeč stránce nedovolil přečíst její úložiště. Načtěte stránku znovu a zkuste to znovu."
+
 #. what a command says
 #: crates/engine/src/cmd/calendar/share.rs
 #, fuzzy
@@ -11977,6 +12113,18 @@ msgid "Nothing was done: what you were asked about has changed since. Ask again.
 msgstr "Nic se neudělalo: to, na co jste byli dotázáni, se mezitím změnilo. Zkuste to znovu."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: another mailbox opened in this window since you were asked. Ask again."
+msgstr "Nic nebylo nahrazeno: od otázky se v tomto okně otevřela jiná schránka. Zkuste to znovu."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Nothing was replaced: download the mailbox kept in this browser first, so that a copy of it is kept."
+msgstr "Nic se nenahradilo: nejdřív stáhněte poštovní schránku uloženou v tomto prohlížeči, aby se zachovala její kopie."
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Nothing was sent to Microsoft, and your password isn't kept."
@@ -11987,6 +12135,12 @@ msgstr "Microsoftu se nic neodeslalo a vaše heslo se neuchovává."
 #, fuzzy
 msgid "Nothing was sent: the mailbox couldn't be saved first ({error})"
 msgstr "Nic se neodeslalo: poštovní schránku se nejprve nepodařilo uložit ({error})"
+
+#. interface
+#: crates/ui-egui/src/sending.rs
+#, fuzzy
+msgid "Nothing was sent: this tab's mailbox isn't kept in this browser, so the message couldn't be marked as sending first. {why}"
+msgstr "Nic nebylo odesláno: poštovní schránka této karty není uložená v tomto prohlížeči, takže zprávu nešlo nejdřív označit jako odesílanou. {why}"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt
@@ -14214,6 +14368,11 @@ msgstr "Zrušit zpoždění"
 msgid "Remove this account and the mail kept for it here"
 msgstr "Odebrat tento účet a poštu, která se pro něj zde uchovává"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Remove this account from your webmail. Its mail stays with its own provider."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt
 #, fuzzy
@@ -14344,6 +14503,12 @@ msgstr "Nahradit"
 msgid "Replace All"
 msgstr "Nahradit vše"
 
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace It"
+msgstr "Nahradit ji"
+
 #. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
@@ -14355,6 +14520,12 @@ msgstr "Nahradit text předmětu"
 #, fuzzy
 msgid "Replace Text at Position"
 msgstr "Nahradit text na zadané pozici"
+
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Replace the Stored Mailbox"
+msgstr "Nahradit uloženou poštovní schránku"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -16021,10 +16192,22 @@ msgid "Shapes"
 msgstr "Tvary"
 
 #. android, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/people.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Share"
 msgstr "Sdílet"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"Share\n"
+"Folder"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Share Folder"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -16519,6 +16702,11 @@ msgstr "Znovu se přihlásit"
 #, fuzzy
 msgid "Sign In Again for Automatic Replies"
 msgstr "Znovu se přihlásit kvůli automatickým odpovědím"
+
+#. name
+#: crates/ui-egui/src/account_panel.rs
+msgid "Sign In with a Different Account"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt crates/ui-egui/src/account_setup.rs
@@ -17041,6 +17229,12 @@ msgstr "Postavit tento kalendář vedle ostatních"
 #, fuzzy
 msgid "Start"
 msgstr "Začátek"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "Start Over and Replace It"
+msgstr "Začít znovu a nahradit ji"
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -18744,6 +18938,36 @@ msgid "The mailbox could not be read."
 msgstr "Poštovní schránku nešlo přečíst."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser changed since it was downloaded, so nothing was replaced. Download it again first."
+msgstr "Poštovní schránka uložená v tomto prohlížeči se od stažení změnila, takže se nic nenahradilo. Nejdřív ji stáhněte znovu."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser couldn't be opened"
+msgstr "Poštovní schránku uloženou v tomto prohlížeči nešlo otevřít"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is now this one."
+msgstr "Poštovní schránka uložená v tomto prohlížeči je teď tato."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the one in this window, for good."
+msgstr "Poštovní schránka uložená v tomto prohlížeči bude natrvalo nahrazena tou z tohoto okna."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "The mailbox kept in this browser is replaced by the other one as soon as it is saved, for good."
+msgstr "Poštovní schránka uložená v tomto prohlížeči se natrvalo nahradí tou druhou, jakmile se ta uloží."
+
+#. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
 msgid "The meeting these proposals are for isn't on your calendar."
@@ -19836,10 +20060,22 @@ msgid "There is no picture on the clipboard."
 msgstr "Ve schránce není žádný obrázek."
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is no stored mailbox to download"
+msgstr "Není žádná uložená poštovní schránka ke stažení"
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "There is no such account"
 msgstr "Takový účet neexistuje"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "There is nothing to replace: this window's changes are kept in this browser as they come."
+msgstr "Není co nahrazovat: změny tohoto okna se v tomto prohlížeči ukládají průběžně."
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -20056,6 +20292,12 @@ msgstr "Náhled této přílohy nešlo zobrazit."
 #, fuzzy
 msgid "This attachment is too large to preview."
 msgstr "Tato příloha je na náhled příliš velká."
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "This browser didn't let the page read its storage."
+msgstr "Tento prohlížeč stránce nedovolil číst své úložiště."
 
 #. what a command says
 #: crates/engine/src/sync_driver/free_busy.rs
@@ -21942,6 +22184,12 @@ msgid "What MailCraft sends, and to whom"
 msgstr "Co MailCraft odesílá a komu"
 
 #. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What couldn't be read is lost."
+msgstr "To, co nešlo přečíst, se ztratí."
+
+#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "What happened"
@@ -21966,10 +22214,22 @@ msgid "What is bundled in this app, and under which licence"
 msgstr "Co je součástí této aplikace a pod jakou licencí"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "What is kept in this browser now, as it is"
+msgstr "To, co je teď uložené v tomto prohlížeči, tak, jak to je"
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "What is on the system's clipboard isn't this appointment"
 msgstr "To, co je ve schránce systému, není tato událost"
+
+#. interface
+#: crates/ui-egui/src/opening.rs
+#, fuzzy
+msgid "What is stored in this browser now, which isn't the mailbox in this window, is lost."
+msgstr "To, co je nyní uloženo v tomto prohlížeči a není schránkou v tomto okně, se ztratí."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -24924,6 +25184,11 @@ msgstr "Doručená pošta tohoto účtu ještě nebyla přečtena"
 #, fuzzy
 msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "klíč OpenPGP je větší, než jaký se uchovává jako veřejný klíč"
+
+#. what a command says
+#: crates/engine/src/cmd/ews_mail.rs
+msgid "the account has no address list"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
@@ -28121,14 +28386,14 @@ msgstr[0] "{n} starší zpráva vrácena jen na záhlaví"
 msgstr[1] "{n} starší zprávy vráceny jen na záhlaví"
 msgstr[2] "{n} starších zpráv vráceno jen na záhlaví"
 
-#. interface
-#: crates/ui-egui/src/mail_view.rs
+#. android, interface
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt crates/ui-egui/src/mail_view.rs
 #, fuzzy
-msgid "{n} older message wasn't searched: its text isn't loaded yet"
-msgid_plural "{n} older messages weren't searched: their text isn't loaded yet"
-msgstr[0] "{n} starší zpráva nebyla prohledána: její text ještě není načten"
-msgstr[1] "{n} starší zprávy nebyly prohledány: jejich text ještě není načten"
-msgstr[2] "{n} starších zpráv nebylo prohledáno: jejich text ještě není načten"
+msgid "{n} older message wasn't searched: there wasn't time to read it"
+msgid_plural "{n} older messages weren't searched: there wasn't time to read them"
+msgstr[0] "{n} starší zpráva nebyla prohledána: nebyl čas"
+msgstr[1] "{n} starší zprávy nebyly prohledány: nebyl čas"
+msgstr[2] "{n} starších zpráv nebylo prohledáno: nebyl čas"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TasksScreen.kt

@@ -1180,7 +1180,8 @@ fn from_message(s: &mut Session, v: &Value) -> CmdResult {
     let e = Event {
         calendar,
         title: m.topic(),
-        description: m.body.text.clone(),
+        // What the owner was shown of it, never a text part the reading pane didn't show.
+        description: super::item_from_message::text_of(s, &m),
         start,
         end: start.add_minutes(30),
         organizer: s.mailbox.account(m.account).map(|a| a.address()),
