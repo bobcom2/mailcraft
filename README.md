@@ -1,4 +1,7 @@
 > **This is a fork of [MailCraft](https://github.com/UCSLabs/mailcraft), not the official project.**
+> It is a modified version, changed since 29 November 2026 (each change is dated in the commit history),
+> and released, like MailCraft, under the MIT License or the Apache License 2.0, at your option
+> (`LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`).
 > The branch `hestia` (on MailCraft 0.15.0, commit `d64ba11`) changes the browser build for use as the
 > webmail of a HestiaCP mail server, whose page talks to that server for it:
 >
