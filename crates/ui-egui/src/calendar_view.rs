@@ -112,7 +112,8 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     {
         store_slot(ui.ctx(), None);
     }
-    if app.session.view.folder_pane {
+    // (A phone has no room for the side pane beside the days.)
+    if app.session.view.folder_pane && !crate::phone::active(ui.ctx()) {
         side_pane(app, ui);
     }
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {

@@ -40,6 +40,17 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     let layout = list_layout(app, ui.ctx());
     keyboard(app, ui, &layout);
     keep_picked(app);
+    // A phone shows the list, or the contact tapped in it, across the whole screen.
+    if crate::phone::active(ui.ctx()) {
+        egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
+            if app.phone.detail && app.session.sel.contact.is_some() {
+                card(app, ui, layout.total);
+            } else {
+                list(app, ui, &layout);
+            }
+        });
+        return;
+    }
     let frame = egui::Frame::NONE.fill(t.surface).stroke(Stroke::new(1.0, t.border));
     let max = (ui.available_width() - 320.0).max(260.0);
     egui::Panel::left("people_list").default_size(320.0f32.min(max)).size_range(240.0..=max).resizable(true).frame(frame).show(ui, |ui| {

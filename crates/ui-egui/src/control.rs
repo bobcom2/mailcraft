@@ -125,6 +125,12 @@ impl HitMap {
         }
     }
 
+    /// The id of the `kind` item of the main window drawn at `pos` this frame, the one drawn last
+    /// when two overlap (the phone layout's taps: which message or folder row was touched).
+    pub(crate) fn at(&self, kind: &str, pos: egui::Pos2) -> Option<u64> {
+        self.items.iter().rev().find(|(n, _, r, s)| *s == 0 && n.is(kind) && r.contains(pos)).map(|(_, id, _, _)| *id)
+    }
+
     /// What is recorded from now on is in the window of its own numbered `window` (0: the main
     /// window); answers the one it was in before.
     pub(crate) fn scope(&mut self, window: u64) -> u64 {

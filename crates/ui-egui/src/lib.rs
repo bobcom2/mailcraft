@@ -207,6 +207,7 @@ mod account_panel;
 #[cfg(test)]
 mod move_items_tests;
 pub mod nav;
+mod phone;
 #[cfg(test)]
 mod on_top_tests;
 mod open_shared;
@@ -2116,6 +2117,8 @@ pub struct MailApp {
     shown_zone: Option<mailcraft_time::Zone>,
     /// Where each calendar occurrence was drawn (for clicks injected by tests and agents).
     pub(crate) hit: control::HitMap,
+    /// The phone layout's screens (a narrow window: [`phone`]).
+    phone: phone::Phone,
     /// The reminders window: what is due, what was put off.
     pub(crate) reminders: reminders::State,
     /// What went wrong in each account's last Send/Receive, until a run of it goes through:
@@ -2348,6 +2351,7 @@ impl MailApp {
             file_dialog: None,
             opened_waiting: Default::default(),
             hit: Default::default(),
+            phone: Default::default(),
             reminders: Default::default(),
             sync_problems: Vec::new(),
             logged_problems: Default::default(),
@@ -6144,8 +6148,19 @@ impl MailApp {
         advanced_search::escape(self, &ctx);
         // Shortcuts first, so the frame shows what the key did.
         keys::global_shortcuts(self, &ctx);
+        phone::note(&ctx);
         if self.ui.backstage {
             backstage::show(self, ui);
+        } else if phone::active(&ctx) {
+            // A phone: one screen at a time, with the bars that ask something above it.
+            chrome::sync_bar_rest(self, ui.ctx());
+            updates::question(self, ui);
+            settings_notice::bar(self, ui);
+            opening::stored_bar(self, ui);
+            software::bar(self, ui);
+            unconfirmed::bar(self, ui);
+            send_later::undo_bar(self, ui);
+            phone::show(self, ui);
         } else {
             // The module bar stands beside the tabs and the ribbon, from under the title bar down
             // to the status bar across the window's foot: both are laid out before the ribbon.

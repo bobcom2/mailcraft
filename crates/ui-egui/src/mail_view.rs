@@ -540,7 +540,7 @@ fn search_bar(app: &mut MailApp, ui: &mut Ui, found: usize) {
     }
 }
 
-fn list(app: &mut MailApp, ui: &mut Ui) {
+pub(crate) fn list(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
     list_header(app, ui);
@@ -1008,7 +1008,9 @@ fn message_row_content(app: &mut MailApp, ui: &mut Ui, row: &Row, rect: Rect, lo
     let Some(m) = app.session.mailbox.messages.get(&row.id).cloned() else { return };
     // A message listed under two categories is two rows, each with ids of its own.
     let key = (row.id, row.copy);
-    let resp = ui.interact(rect, ui.scope_id().with(("msg", key)), Sense::click_and_drag());
+    // On a phone a finger's drag scrolls the list: rows are tapped, not dragged.
+    let sense = if crate::phone::active(ui.ctx()) { Sense::click() } else { Sense::click_and_drag() };
+    let resp = ui.interact(rect, ui.scope_id().with(("msg", key)), sense);
     app.hit.add("message", row.id, rect);
     let unread = row.unread > 0;
     // The strip down the left edge is a switch between read and unread. It sits on top of the

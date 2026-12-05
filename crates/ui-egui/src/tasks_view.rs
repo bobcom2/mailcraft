@@ -42,6 +42,16 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     // Space may have ticked a task off: the lists follow in the same frame (nothing is sorted
     // again when nothing changed).
     let lists = lists(app, ui.ctx());
+    // A phone shows the list, or the task tapped in it, across the whole screen; the filters are
+    // in its bar ([`crate::phone`]).
+    if crate::phone::active(ui.ctx()) {
+        let task = app.session.sel.task.and_then(|id| app.session.mailbox.tasks.get(&id).cloned()).filter(|_| app.phone.detail);
+        egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| match task {
+            Some(task) => details(app, ui, &task),
+            None => list(app, ui, &lists),
+        });
+        return;
+    }
     filter_pane(app, ui, &lists.counts);
     let frame = egui::Frame::NONE.fill(t.surface).stroke(Stroke::new(1.0, t.border));
     if let Some(task) = app.session.sel.task.and_then(|id| app.session.mailbox.tasks.get(&id).cloned()) {
@@ -215,7 +225,7 @@ fn lists(app: &MailApp, ctx: &egui::Context) -> Lists {
     }
     let s = &app.session;
     let mut counts = [0usize; 5];
-    let mut layout = Layout::new(ROW_H, []);
+    let mut layout = Layout::new(crate::phone::rows(ROW_H), []);
     let mut names: Vec<String> = Vec::new();
     for (count, f) in counts.iter_mut().zip(TaskFilter::ALL) {
         let ids = tasks::sorted(s, f);
@@ -225,13 +235,13 @@ fn lists(app: &MailApp, ctx: &egui::Context) -> Lists {
         }
         let shown = ids.iter().filter_map(|id| s.mailbox.task(*id));
         layout = match sort {
-            TaskSort::DueDate => Layout::new(ROW_H, shown.map(|x| (x.id, Heading::Due(Bucket::of(x.due, x.is_complete(), today, week_start))))),
+            TaskSort::DueDate => Layout::new(crate::phone::rows(ROW_H), shown.map(|x| (x.id, Heading::Due(Bucket::of(x.due, x.is_complete(), today, week_start))))),
             // As Outlook lists them: a task under each of its categories, those with none first,
             // then the categories A to Z, by when each is due under each (the order they come in).
             TaskSort::Categories => {
                 let (rows, filed) = by_category(s, shown.map(|x| (x.id, x.origin.account, x.categories.as_slice())));
                 names = filed;
-                Layout::new(ROW_H, rows.into_iter().map(|(id, i)| (id, i.map_or(Heading::NoCategory, Heading::Category))))
+                Layout::new(crate::phone::rows(ROW_H), rows.into_iter().map(|(id, i)| (id, i.map_or(Heading::NoCategory, Heading::Category))))
             }
         };
     }
