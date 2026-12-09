@@ -78,6 +78,8 @@ pub mod backstage;
 #[cfg(test)]
 mod calendar_clipboard_wiring_tests;
 mod calendar_sync;
+// (Hestia build.) The calendars kept here, mirrored to the account's server.
+mod server_calendar;
 pub mod calendar_view;
 pub mod category_sync;
 #[cfg(test)]
@@ -620,6 +622,9 @@ pub struct Services {
     /// challenge, over TLS, to the pinned certificate when one is set. Absent in the browser and
     /// the tests.
     pub dav: Option<Box<dyn Fn(DavJob) -> Receiver<DavDone>>>,
+    /// (Hestia build.) The page's calendar on the account's server (`window.mailcraftCalendar`):
+    /// a request as JSON text, answered as JSON text ([`server_calendar`]). Absent elsewhere.
+    pub server_calendar: Option<Box<dyn Fn(String) -> Receiver<server_calendar::CalendarAnswer>>>,
     /// Desktop: remove everything MailCraft keeps on this computer, in the folders the host
     /// itself works in ([`data_removal::DataWipe`], File › Info › Remove MailCraft's data from
     /// this computer, #177). Absent in the browser and the tests.
@@ -1903,6 +1908,8 @@ pub struct MailApp {
     pub(crate) server_searching: server_search::ServerSearching,
     /// Keeping the calendar current between Send/Receive runs ([`calendar_sync`]).
     calendar: calendar_sync::CalendarSync,
+    /// (Hestia build.) The mirror of the calendars kept here on the account's server.
+    mirror: server_calendar::Mirror,
     /// The next sign-in for Microsoft Graph also asks for the Favorites' permissions.
     favorites_next: bool,
     /// With `sync_next`: the shared mailbox that is read once the page is answered
@@ -2261,6 +2268,7 @@ impl MailApp {
             fetching: Default::default(),
             server_searching: Default::default(),
             calendar: Default::default(),
+            mirror: Default::default(),
             favorites_next: false,
             shared_next: None,
             sync_next: false,
@@ -5650,6 +5658,8 @@ impl MailApp {
             self.idle_tick();
             // The calendar by itself, between Send/Receive runs ([`calendar_sync`]).
             self.calendar_tick(ctx);
+            // The calendars kept here, mirrored to the account's server ([`server_calendar`]).
+            self.server_calendar_tick(ctx);
             // The calendars subscribed to, when they are due ([`subscribed`]).
             self.subscribed_tick();
             // The calendars of a calendar server, when they are due ([`dav_job`]).

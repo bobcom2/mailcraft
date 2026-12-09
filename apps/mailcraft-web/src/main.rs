@@ -34,6 +34,7 @@ mod jmap;
 mod pictures;
 #[cfg(target_arch = "wasm32")]
 mod directory;
+mod server_calendar;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

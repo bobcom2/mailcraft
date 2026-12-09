@@ -78,6 +78,7 @@ pub fn start() {
                         crate::jmap::install(&mut services, &ctx, hook.clone());
                         crate::pictures::install(&mut services, &ctx);
                         crate::directory::install(&mut services, &ctx);
+                        crate::server_calendar::install(&mut services, &ctx);
                         let mut session = Session::new(arrival.mailbox);
                         // The browser trusts no certification authority for mail (#30): handed in as
                         // none, so that its signers say so, not that they are still being read.

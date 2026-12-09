@@ -16,6 +16,9 @@ mailcraft-model = { workspace = true }
 mailcraft-html = { workspace = true }
 mailcraft-engine = { workspace = true }
 mailcraft-host = { workspace = true }
+# (Hestia build.) The calendars kept here, as iCalendar text on the account's server.
+mailcraft-ical = { workspace = true }
+base64 = { workspace = true }
 # The emoji faces, behind a feature of their own since egui 0.37 (#832).
 egui = { workspace = true, features = ["monochrome_emoji_fonts"] }
 serde = { workspace = true }
