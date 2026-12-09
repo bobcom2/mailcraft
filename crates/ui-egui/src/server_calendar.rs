@@ -26,6 +26,10 @@
 //! - here and not there: when it was there before (this session saw it, or this browser did in
 //!   an earlier one), it was deleted there and goes here too; else it is new and goes up.
 //!
+//! A calendar app on a phone reaches the same calendar (CalDAV, through the server): what it
+//! makes has a name of its own, which the server changes to MailCraft's before the list comes;
+//! what it changes comes down like a change made in another browser, in the calendar it was in.
+//!
 //! The page offers `window.mailcraftCalendar(request)`, JSON text in and a promise of JSON text
 //! out: `{"op": "load"}` answers `{"known": {name: etag}}` (what this browser last had of the
 //! server's list, for the account), `{"op": "save", "known": …}` keeps it, and `{"op": "sync",
@@ -585,7 +589,13 @@ impl MailApp {
             if here.map(|(_, hash)| hash) != *was {
                 continue;
             }
-            let into = calendars.iter().find(|(_, n)| *n == calendar).or(calendars.first()).map_or(0, |(id, _)| *id);
+            // (A calendar app that changed it may have left out which calendar: it stays where it is.)
+            let named = calendars.iter().find(|(_, n)| !calendar.is_empty() && *n == calendar);
+            let into = match (named, here) {
+                (Some((id, _)), _) => *id,
+                (None, Some(_)) => 0,
+                (None, None) => calendars.first().map_or(0, |(id, _)| *id),
+            };
             let stored = match here {
                 Some((id, _)) => {
                     let Ok(e) = self.session.mailbox.event_mut(id) else { continue };
@@ -776,6 +786,52 @@ mod tests {
         sync(&mut a);
         assert_eq!(titles(&a).len(), 1);
         assert_eq!(titles(&a), titles(&b));
+    }
+
+    /// A phone's calendar app: plain iCalendar, without MailCraft's own properties.
+    fn phone_ics(uid: &str, title: &str) -> String {
+        format!(
+            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Phone//EN\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nDTSTAMP:20270101T000000Z\r\n\
+             DTSTART:20270115T150000Z\r\nDTEND:20270115T160000Z\r\nSUMMARY:{title}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        )
+    }
+
+    #[test]
+    fn a_phone_adds_and_changes_events() {
+        let server = Arc::new(Mutex::new(Server::default()));
+        let mut a = browser(&server);
+        let work = a.session.mailbox.alloc_id();
+        a.session.mailbox.calendars.push(mailcraft_model::Calendar { id: work, name: "Work".into(), visible: true, ..Default::default() });
+        assert_eq!(a.mirrored_calendars().len(), 2);
+        let start = DateTime::from_timestamp(1_800_100_000, 0);
+        let end = DateTime::from_timestamp(1_800_103_600, 0);
+        let id = a
+            .session
+            .mailbox
+            .add_event(Event { uid: "w1@example.org".into(), title: "Review".into(), calendar: work, start, end, ..Default::default() })
+            .unwrap();
+        sync(&mut a);
+        // Changed on the phone, which kept none of MailCraft's properties: taken, in the same calendar.
+        {
+            let mut s = server.lock().unwrap();
+            s.made += 1;
+            let etag = format!("\"e{}\"", s.made);
+            s.items.insert(name_of("w1@example.org"), (etag, phone_ics("w1@example.org", "Review, moved")));
+        }
+        sync(&mut a);
+        let e = a.session.mailbox.event(id).unwrap();
+        assert_eq!((e.title.as_str(), e.calendar), ("Review, moved", work));
+        // Made on the phone (the server names it by its UID): it comes in, once.
+        {
+            let mut s = server.lock().unwrap();
+            s.made += 1;
+            let etag = format!("\"e{}\"", s.made);
+            s.items.insert(name_of("phone-1"), (etag, phone_ics("phone-1", "Dentist")));
+        }
+        sync(&mut a);
+        sync(&mut a);
+        assert_eq!(titles(&a), vec!["Dentist".to_string(), "Review, moved".to_string()]);
+        assert_eq!(server.lock().unwrap().items.len(), 2);
     }
 
     #[test]
